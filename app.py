@@ -738,7 +738,7 @@ with tab_ai:
     st.caption("Lưu ý bảo mật: chỉ bật gửi AI khi bạn được phép chia sẻ dữ liệu tồn kho. Không đưa dữ liệu bệnh nhân, đơn thuốc cá nhân hoặc thông tin định danh vào tệp.")
 
     with st.expander("Hướng dẫn dữ liệu", expanded=False):
-    st.subheader("Cấu trúc dữ liệu đầu vào")
+        st.subheader("Cấu trúc dữ liệu đầu vào")
         st.markdown(
             "Mỗi dòng nên đại diện cho **một SKU trong một tháng**. Nếu tháng đó không bán, vẫn phải có dòng với `demand_qty = 0`. "
             "Nếu có nhiều giao dịch trong cùng tháng, ứng dụng sẽ cộng số lượng và cộng giá trị `số lượng × đơn giá`."
