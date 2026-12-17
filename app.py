@@ -449,35 +449,46 @@ st.title("💊 Phân loại tồn kho tự động ABC–XYZ | Dược phẩm")
 st.caption("Công cụ hỗ trợ ra quyết định tồn kho. Tính toán phân loại bằng quy tắc minh bạch; AI chỉ hỗ trợ diễn giải và gợi ý hành động.")
 
 with st.sidebar:
-    st.header("1. Dữ liệu đầu vào")
-    uploaded = st.file_uploader("Tải dữ liệu Excel/CSV", type=["csv", "xlsx", "xls"])
+    st.header("Dữ liệu đầu vào")
+    uploaded = st.file_uploader("Tải tệp Excel hoặc CSV", type=["csv", "xlsx", "xls"])
     if SAMPLE_CSV.exists():
         st.download_button(
-            "Tải CSV mẫu (12 tháng)",
+            "Tải dữ liệu mẫu",
             data=SAMPLE_CSV.read_bytes(),
             file_name="sample_pharma_data.csv",
             mime="text/csv",
             use_container_width=True,
         )
-    st.divider()
-    st.header("2. Ngưỡng phân loại")
-    abc_a_cutoff = st.number_input("Điểm kết thúc tích lũy nhóm A (%)", min_value=50.0, max_value=80.0, value=70.0, step=1.0,
-                                   help="SKU được xếp A nếu phần giá trị tích lũy trước SKU đó còn dưới ngưỡng này.")
-    abc_c_share = st.number_input("Tỷ trọng mục tiêu nhóm C (%)", min_value=10.0, max_value=15.0, value=12.0, step=0.5,
-                                  help="Dùng để xác định ranh giới B/C = 100% - tỷ trọng C mục tiêu.")
-    cv_x_cutoff = st.number_input("Ngưỡng CV tối đa của X", min_value=0.10, max_value=2.00, value=0.50, step=0.05)
-    cv_y_cutoff = st.number_input("Ngưỡng CV tối đa của Y", min_value=0.20, max_value=3.00, value=1.00, step=0.05)
-    if cv_y_cutoff <= cv_x_cutoff:
-        st.error("Ngưỡng CV của Y phải lớn hơn ngưỡng CV của X.")
-    st.caption("X: CV < ngưỡng X · Y: ngưỡng X ≤ CV ≤ ngưỡng Y · Z: CV > ngưỡng Y")
-    st.divider()
-    st.header("3. Mức dịch vụ mục tiêu")
-    service_levels = {
-        "A": st.selectbox("Nhóm A", [99.0, 97.5, 95.0, 90.0], index=0, format_func=lambda x: f"{x:g}%"),
-        "B": st.selectbox("Nhóm B", [97.5, 99.0, 95.0, 90.0], index=0, format_func=lambda x: f"{x:g}%"),
-        "C": st.selectbox("Nhóm C", [95.0, 97.5, 90.0, 99.0], index=0, format_func=lambda x: f"{x:g}%"),
-    }
-    st.caption("Mặc định minh họa: A = 99%, B = 97,5%, C = 95%. Mức dịch vụ thực tế cần theo chính sách đơn vị và tính thiết yếu của thuốc.")
+
+    with st.expander("Tùy chỉnh phân loại và mức dịch vụ"):
+        st.caption("Có thể giữ nguyên giá trị mặc định nếu chưa cần tùy chỉnh.")
+        abc_a_cutoff = st.number_input(
+            "Ngưỡng tích lũy nhóm A (%)",
+            min_value=50.0, max_value=80.0, value=70.0, step=1.0,
+            help="SKU được xếp A nếu tỷ trọng tích lũy trước SKU đó còn dưới ngưỡng."
+        )
+        abc_c_share = st.number_input(
+            "Tỷ trọng mục tiêu nhóm C (%)",
+            min_value=10.0, max_value=15.0, value=12.0, step=0.5,
+            help="Ranh giới B/C bằng 100% trừ tỷ trọng mục tiêu nhóm C."
+        )
+        cv_x_cutoff = st.number_input(
+            "Ngưỡng CV tối đa của X", min_value=0.10, max_value=2.00,
+            value=0.50, step=0.05
+        )
+        cv_y_cutoff = st.number_input(
+            "Ngưỡng CV tối đa của Y", min_value=0.20, max_value=3.00,
+            value=1.00, step=0.05
+        )
+        if cv_y_cutoff <= cv_x_cutoff:
+            st.error("Ngưỡng CV của Y phải lớn hơn ngưỡng X.")
+        st.caption("X: CV thấp · Y: CV trung bình · Z: CV cao.")
+
+        service_levels = {
+            "A": st.selectbox("Mức dịch vụ nhóm A", [99.0, 97.5, 95.0, 90.0], index=0, format_func=lambda x: f"{x:g}%"),
+            "B": st.selectbox("Mức dịch vụ nhóm B", [97.5, 99.0, 95.0, 90.0], index=0, format_func=lambda x: f"{x:g}%"),
+            "C": st.selectbox("Mức dịch vụ nhóm C", [95.0, 97.5, 90.0, 99.0], index=0, format_func=lambda x: f"{x:g}%"),
+        }
 
 # Load either uploaded data or sample data.
 try:
@@ -541,16 +552,18 @@ if len(available_months) < 3:
 if (results["months_observed"] < 3).any():
     st.warning(f"Có {not_classified} SKU thiếu ít nhất 3 tháng dữ liệu hoặc không phát sinh nhu cầu bình quân; các SKU này được ghi N/D và không đưa vào ma trận 9 ô.")
 
-k1, k2, k3, k4, k5 = st.columns(5)
-k1.metric("Tổng SKU", f"{total_skus:,}")
-k2.metric("Giá trị tiêu thụ", f"{total_value:,.0f} đ")
-k3.metric("SKU tại/dưới ROP", f"{short_skus:,}")
-k4.metric("SKU thiếu dữ liệu XYZ", f"{not_classified:,}")
-k5.metric("SKU có hạn gần (≤60 ngày)", f"{expiry_count:,}")
+# Ưu tiên các chỉ số cần hành động; bố cục 2 x 2 dễ đọc trên màn hình nhỏ.
+kpi_left, kpi_right = st.columns(2)
+with kpi_left:
+    st.metric("Tổng SKU", f"{total_skus:,}")
+    st.metric("SKU tại/dưới ROP", f"{short_skus:,}")
+with kpi_right:
+    st.metric("Giá trị tiêu thụ", f"{total_value:,.0f} đ")
+    st.metric("SKU gần hết hạn (≤60 ngày)", f"{expiry_count:,}")
 
-# Tabs keep the app navigable without hiding core results.
-tab_overview, tab_sku, tab_policy, tab_ai, tab_guide = st.tabs([
-    "📊 Tổng quan & ma trận", "📦 Chi tiết SKU", "🧭 Chính sách & đặt hàng", "🤖 Trợ lý AI", "📘 Hướng dẫn dữ liệu"
+# Bốn khu vực chính; hướng dẫn được đặt trong phần hỗ trợ.
+tab_overview, tab_sku, tab_policy, tab_ai = st.tabs([
+    "📊 Tổng quan", "📦 Danh mục tồn kho", "🧭 Kiểm soát tồn kho", "🤖 Phân tích & hỗ trợ"
 ])
 
 with tab_overview:
@@ -599,21 +612,38 @@ with tab_sku:
         view = view[view["abc"] == selected_abc]
     if selected_xyz != "Tất cả":
         view = view[view["xyz"] == selected_xyz]
+    # Bảng chính chỉ giữ các trường cần tra cứu nhanh.
     display = view[[
-        "product_id", "product_name", "category", "abc", "xyz", "abc_xyz", "period_value", "value_share",
-        "avg_monthly_demand", "std_monthly_demand", "cv", "current_stock", "safety_stock", "reorder_point",
-        "suggested_order_qty", "days_of_cover", "is_critical", "expiry_warning"
+        "product_id", "product_name", "category", "abc_xyz", "period_value",
+        "current_stock", "reorder_point", "suggested_order_qty", "is_critical", "expiry_warning"
     ]].copy()
     display = display.rename(columns={
-        "product_id": "Mã SKU", "product_name": "Tên sản phẩm", "category": "Danh mục", "abc": "ABC", "xyz": "XYZ",
-        "abc_xyz": "Ô", "period_value": "Giá trị tiêu thụ (đ)", "value_share": "Tỷ trọng giá trị",
-        "avg_monthly_demand": "Nhu cầu TB/tháng", "std_monthly_demand": "Độ lệch chuẩn tháng", "cv": "CV",
-        "current_stock": "Tồn hiện tại", "safety_stock": "Tồn kho an toàn", "reorder_point": "ROP",
-        "suggested_order_qty": "SL đặt gợi ý", "days_of_cover": "Số ngày tồn đáp ứng", "is_critical": "Thiết yếu", "expiry_warning": "Cảnh báo hạn"
+        "product_id": "Mã SKU", "product_name": "Tên sản phẩm", "category": "Danh mục",
+        "abc_xyz": "Nhóm ABC–XYZ", "period_value": "Giá trị tiêu thụ (đ)",
+        "current_stock": "Tồn hiện tại", "reorder_point": "Điểm đặt hàng lại",
+        "suggested_order_qty": "SL đặt gợi ý", "is_critical": "Thiết yếu",
+        "expiry_warning": "Cảnh báo hạn"
     })
     st.dataframe(display, hide_index=True, use_container_width=True)
-    st.download_button("Tải kết quả SKU dạng CSV", data=format_results_for_export(results).to_csv(index=False).encode("utf-8-sig"),
-                       file_name="ket_qua_abc_xyz_duoc_pham.csv", mime="text/csv")
+
+    with st.expander("Xem chỉ số phân tích chi tiết"):
+        detail = view[[
+            "product_id", "abc", "xyz", "value_share", "avg_monthly_demand",
+            "std_monthly_demand", "cv", "safety_stock", "days_of_cover"
+        ]].rename(columns={
+            "product_id": "Mã SKU", "abc": "ABC", "xyz": "XYZ",
+            "value_share": "Tỷ trọng giá trị", "avg_monthly_demand": "Nhu cầu TB/tháng",
+            "std_monthly_demand": "Độ lệch chuẩn tháng", "cv": "CV",
+            "safety_stock": "Tồn kho an toàn", "days_of_cover": "Số ngày tồn đáp ứng"
+        })
+        st.dataframe(detail, hide_index=True, use_container_width=True)
+
+    st.download_button(
+        "Tải toàn bộ kết quả SKU (CSV)",
+        data=format_results_for_export(results).to_csv(index=False).encode("utf-8-sig"),
+        file_name="ket_qua_abc_xyz_duoc_pham.csv",
+        mime="text/csv"
+    )
 
 with tab_policy:
     st.subheader("Bảng chính sách tham khảo cho 9 ô")
@@ -653,7 +683,6 @@ with tab_policy:
             policy_df.to_excel(writer, sheet_name="Chinh_sach", index=False)
             workbook = writer.book
             header_fmt = workbook.add_format({"bold": True, "font_color": "white", "bg_color": "#145A75", "text_wrap": True, "valign": "vcenter"})
-            num_fmt = workbook.add_format({"num_format": "#,##0.00"})
             for sheet_name, frame in [("Ket_qua_SKU", format_results_for_export(results)), ("Tong_quan_ABC", abc_summary), ("Chinh_sach", policy_df)]:
                 ws = writer.sheets[sheet_name]
                 ws.freeze_panes(1, 0)
@@ -678,10 +707,19 @@ with tab_ai:
     )
     secret_key = get_openai_key_from_secrets()
     env_key = os.getenv("OPENAI_API_KEY", "").strip()
-    api_key_input = st.text_input("OpenAI API key (không bắt buộc nếu đã cấu hình trong môi trường)", value="", type="password",
-                                  help="Khóa chỉ dùng trong phiên chạy này; nên ưu tiên cấu hình bằng biến môi trường hoặc Streamlit secrets.")
+    with st.expander("Cấu hình kết nối AI", expanded=not bool(env_key or secret_key)):
+        api_key_input = st.text_input(
+            "OpenAI API key (không bắt buộc nếu đã cấu hình)",
+            value="",
+            type="password",
+            help="Ưu tiên lưu khóa trong Streamlit Secrets hoặc biến môi trường; không đưa khóa lên GitHub."
+        )
+        model_name = st.text_input(
+            "Model ID",
+            value=os.getenv("OPENAI_MODEL", "gpt-6.3-astra"),
+            help="Giữ mặc định nếu model đã được cấu hình và tài khoản API có quyền sử dụng."
+        )
     ai_key = api_key_input.strip() or env_key or secret_key
-    model_name = st.text_input("Tên model", value=os.getenv("OPENAI_MODEL", "gpt-6.3-astra"))
     consent = st.checkbox(
         "Tôi đồng ý gửi dữ liệu tổng hợp vận hành (mã SKU, nhóm ABC-XYZ, giá trị, tồn kho, ROP và cảnh báo) tới OpenAI API để phân tích. Không gửi tên sản phẩm, dữ liệu bệnh nhân hoặc thông tin cá nhân.",
         value=False,
@@ -699,45 +737,46 @@ with tab_ai:
         st.markdown(st.session_state["abc_xyz_ai_result"])
     st.caption("Lưu ý bảo mật: chỉ bật gửi AI khi bạn được phép chia sẻ dữ liệu tồn kho. Không đưa dữ liệu bệnh nhân, đơn thuốc cá nhân hoặc thông tin định danh vào tệp.")
 
-with tab_guide:
+    with st.expander("Hướng dẫn dữ liệu", expanded=False):
     st.subheader("Cấu trúc dữ liệu đầu vào")
-    st.markdown(
-        "Mỗi dòng nên đại diện cho **một SKU trong một tháng**. Nếu tháng đó không bán, vẫn phải có dòng với `demand_qty = 0`. "
-        "Nếu có nhiều giao dịch trong cùng tháng, ứng dụng sẽ cộng số lượng và cộng giá trị `số lượng × đơn giá`."
-    )
-    schema = pd.DataFrame([
-        ["product_id", "Bắt buộc", "Mã SKU duy nhất, ví dụ MED001"],
-        ["product_name", "Khuyến nghị", "Tên thuốc/sản phẩm"],
-        ["category", "Khuyến nghị", "Nhóm hàng/danh mục"],
-        ["unit", "Khuyến nghị", "Viên, hộp, lọ, chai, bút..."],
-        ["month", "Bắt buộc", "Tháng, định dạng YYYY-MM hoặc YYYY-MM-DD"],
-        ["demand_qty", "Bắt buộc", "Số lượng tiêu thụ trong tháng; tháng không bán ghi 0"],
-        ["unit_price", "Bắt buộc", "Đơn giá theo VND/đơn vị; dùng nhất quán theo SKU trong từng dòng"],
-        ["current_stock", "Khuyến nghị", "Tồn kho hiện tại tại thời điểm chụp dữ liệu; lặp lại theo tháng nếu dùng mẫu"],
-        ["lead_time_days", "Khuyến nghị", "Thời gian cung ứng tính bằng ngày"],
-        ["min_order_qty", "Khuyến nghị", "MOQ; nếu không có đặt 1"],
-        ["shelf_life_days", "Tùy chọn", "Thời hạn sử dụng tính theo ngày (chưa dùng để tính FEFO theo lô)"],
-        ["nearest_expiry_date", "Tùy chọn", "Ngày hết hạn gần nhất của SKU; định dạng YYYY-MM-DD"],
-        ["is_critical", "Tùy chọn", "TRUE/FALSE; đánh dấu hàng/thuốc thiết yếu để ưu tiên rà soát"],
-    ], columns=["Tên cột", "Mức độ", "Ý nghĩa"])
-    st.dataframe(schema, hide_index=True, use_container_width=True)
-    st.subheader("Giải thích phương pháp")
-    st.markdown(
-        f"**ABC:** tổng giá trị tiêu thụ của SKU trong kỳ = Σ (số lượng tháng × đơn giá tháng). SKU được sắp xếp giảm dần theo giá trị. "
-        f"Ngưỡng A hiện tại là {abc_a_cutoff:.1f}% tích lũy; ranh giới B/C là {100-abc_c_share:.1f}% tích lũy. "
-        "Do một SKU không thể chia nhỏ, tỷ trọng giá trị thực tế của nhóm có thể vượt ngưỡng cấu hình. "
-        "**XYZ:** CV = độ lệch chuẩn mẫu của nhu cầu theo tháng / nhu cầu bình quân tháng. "
-        f"X: CV < {cv_x_cutoff:.2f}; Y: {cv_x_cutoff:.2f} ≤ CV ≤ {cv_y_cutoff:.2f}; Z: CV > {cv_y_cutoff:.2f}."
-    )
-    st.markdown(
-        "**Cập nhật dữ liệu:** mỗi lần tải tệp mới lên hoặc thay tệp, Streamlit chạy lại toàn bộ phép tính với dữ liệu mới và ngưỡng hiện hành. "
-        "Bản demo này chưa kết nối trực tiếp ERP/POS/WMS, chưa có lịch đồng bộ tự động và chưa lưu lịch sử thay đổi trong cơ sở dữ liệu."
-    )
-    st.warning(
-        "**Lưu ý riêng cho dược phẩm:** ma trận ABC–XYZ và gợi ý tồn kho không được dùng để tự động ngừng kinh doanh/loại bỏ thuốc. "
-        "Cần đối chiếu tính thiết yếu, đăng ký lưu hành, danh mục được phép, khả năng thay thế, phác đồ/chính sách chuyên môn, "
-        "yêu cầu bảo quản, số lô và hạn dùng. Muốn thực hiện FEFO đúng nghĩa cần dữ liệu theo từng lô (batch/lot), không chỉ ngày hết hạn gần nhất."
-    )
+        st.markdown(
+            "Mỗi dòng nên đại diện cho **một SKU trong một tháng**. Nếu tháng đó không bán, vẫn phải có dòng với `demand_qty = 0`. "
+            "Nếu có nhiều giao dịch trong cùng tháng, ứng dụng sẽ cộng số lượng và cộng giá trị `số lượng × đơn giá`."
+        )
+        schema = pd.DataFrame([
+            ["product_id", "Bắt buộc", "Mã SKU duy nhất, ví dụ MED001"],
+            ["product_name", "Khuyến nghị", "Tên thuốc/sản phẩm"],
+            ["category", "Khuyến nghị", "Nhóm hàng/danh mục"],
+            ["unit", "Khuyến nghị", "Viên, hộp, lọ, chai, bút..."],
+            ["month", "Bắt buộc", "Tháng, định dạng YYYY-MM hoặc YYYY-MM-DD"],
+            ["demand_qty", "Bắt buộc", "Số lượng tiêu thụ trong tháng; tháng không bán ghi 0"],
+            ["unit_price", "Bắt buộc", "Đơn giá theo VND/đơn vị; dùng nhất quán theo SKU trong từng dòng"],
+            ["current_stock", "Khuyến nghị", "Tồn kho hiện tại tại thời điểm chụp dữ liệu; lặp lại theo tháng nếu dùng mẫu"],
+            ["lead_time_days", "Khuyến nghị", "Thời gian cung ứng tính bằng ngày"],
+            ["min_order_qty", "Khuyến nghị", "MOQ; nếu không có đặt 1"],
+            ["shelf_life_days", "Tùy chọn", "Thời hạn sử dụng tính theo ngày (chưa dùng để tính FEFO theo lô)"],
+            ["nearest_expiry_date", "Tùy chọn", "Ngày hết hạn gần nhất của SKU; định dạng YYYY-MM-DD"],
+            ["is_critical", "Tùy chọn", "TRUE/FALSE; đánh dấu hàng/thuốc thiết yếu để ưu tiên rà soát"],
+        ], columns=["Tên cột", "Mức độ", "Ý nghĩa"])
+        st.dataframe(schema, hide_index=True, use_container_width=True)
+        st.subheader("Giải thích phương pháp")
+        st.markdown(
+            f"**ABC:** tổng giá trị tiêu thụ của SKU trong kỳ = Σ (số lượng tháng × đơn giá tháng). SKU được sắp xếp giảm dần theo giá trị. "
+            f"Ngưỡng A hiện tại là {abc_a_cutoff:.1f}% tích lũy; ranh giới B/C là {100-abc_c_share:.1f}% tích lũy. "
+            "Do một SKU không thể chia nhỏ, tỷ trọng giá trị thực tế của nhóm có thể vượt ngưỡng cấu hình. "
+            "**XYZ:** CV = độ lệch chuẩn mẫu của nhu cầu theo tháng / nhu cầu bình quân tháng. "
+            f"X: CV < {cv_x_cutoff:.2f}; Y: {cv_x_cutoff:.2f} ≤ CV ≤ {cv_y_cutoff:.2f}; Z: CV > {cv_y_cutoff:.2f}."
+        )
+        st.markdown(
+            "**Cập nhật dữ liệu:** mỗi lần tải tệp mới lên hoặc thay tệp, Streamlit chạy lại toàn bộ phép tính với dữ liệu mới và ngưỡng hiện hành. "
+            "Bản demo này chưa kết nối trực tiếp ERP/POS/WMS, chưa có lịch đồng bộ tự động và chưa lưu lịch sử thay đổi trong cơ sở dữ liệu."
+        )
+        st.warning(
+            "**Lưu ý riêng cho dược phẩm:** ma trận ABC–XYZ và gợi ý tồn kho không được dùng để tự động ngừng kinh doanh/loại bỏ thuốc. "
+            "Cần đối chiếu tính thiết yếu, đăng ký lưu hành, danh mục được phép, khả năng thay thế, phác đồ/chính sách chuyên môn, "
+            "yêu cầu bảo quản, số lô và hạn dùng. Muốn thực hiện FEFO đúng nghĩa cần dữ liệu theo từng lô (batch/lot), không chỉ ngày hết hạn gần nhất."
+        )
+
 
 st.divider()
 st.caption("Phiên bản demo học thuật • Dữ liệu mẫu hoàn toàn giả lập • Vui lòng kiểm định công thức, ngưỡng, mức dịch vụ và quyền truy cập trước khi dùng trong vận hành thực tế.")
