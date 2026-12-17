@@ -1,0 +1,241 @@
+﻿product_id,product_name,category,unit,month,demand_qty,unit_price,current_stock,lead_time_days,min_order_qty,shelf_life_days,nearest_expiry_date,is_critical
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-01,16853,837,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-02,17267,850,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-03,17141,863,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-04,18302,876,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-05,16346,837,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-06,18822,850,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-07,17609,863,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-08,17714,876,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-09,19250,837,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-10,16637,850,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-11,16545,863,19826,5,1000,720,2027-04-22,True
+MED001,Paracetamol 500 mg,Giảm đau - hạ sốt,viên,2025-12,19083,876,19826,5,1000,720,2027-04-22,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-01,13983,1231,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-02,12189,1250,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-03,12888,1269,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-04,13275,1288,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-05,11406,1231,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-06,14276,1250,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-07,15322,1269,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-08,13665,1288,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-09,11919,1231,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-10,13026,1250,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-11,14278,1269,8495,7,500,365,2027-04-20,True
+MED002,Metformin 500 mg,Điều trị bệnh mạn tính,viên,2025-12,11262,1288,8495,7,500,365,2027-04-20,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-01,10011,1478,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-02,7935,1500,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-03,8211,1522,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-04,8669,1545,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-05,8833,1478,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-06,9718,1500,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-07,7254,1522,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-08,8507,1545,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-09,9138,1478,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-10,8600,1500,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-11,9083,1522,5996,8,500,720,2027-08-09,True
+MED003,Amlodipine 5 mg,Điều trị bệnh mạn tính,viên,2025-12,8249,1545,5996,8,500,720,2027-08-09,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-01,5928,2758,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-02,6388,2800,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-03,4255,2842,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-04,5519,2884,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-05,6077,2758,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-06,6796,2800,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-07,6465,2842,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-08,5677,2884,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-09,4830,2758,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-10,5439,2800,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-11,5796,2842,3618,10,300,540,2027-10-08,True
+MED004,Atorvastatin 20 mg,Điều trị bệnh mạn tính,viên,2025-12,5280,2884,3618,10,300,540,2027-10-08,True
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-01,3469,1773,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-02,1792,1800,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-03,6681,1827,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-04,9829,1854,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-05,4192,1773,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-06,7694,1800,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-07,12782,1827,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-08,8496,1854,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-09,9661,1773,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-10,4414,1800,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-11,5239,1827,4693,7,500,720,2027-05-15,False
+MED005,Omeprazole 20 mg,Tiêu hóa,viên,2025-12,5756,1854,4693,7,500,720,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-01,7092,886,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-02,5359,900,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-03,9797,913,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-04,10275,927,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-05,10679,886,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-06,9666,900,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-07,9583,913,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-08,10435,927,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-09,8300,886,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-10,11546,900,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-11,7085,913,6618,5,1000,900,2027-05-15,False
+MED006,Vitamin C 500 mg,Vitamin - khoáng chất,viên,2025-12,6267,927,6618,5,1000,900,2027-05-15,False
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-01,1719,4137,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-02,2104,4200,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-03,1871,4263,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-04,2729,4326,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-05,2824,4137,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-06,1735,4200,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-07,1916,4263,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-08,2529,4326,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-09,2142,4137,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-10,2448,4200,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-11,1841,4263,2127,6,200,720,2027-03-18,True
+MED007,ORS sachet,Bù nước - điện giải,gói,2025-12,2286,4326,2127,6,200,720,2027-03-18,True
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-01,2864,1576,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-02,2001,1600,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-03,2254,1624,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-04,4182,1648,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-05,3049,1576,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-06,4647,1600,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-07,2986,1624,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-08,2438,1648,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-09,2323,1576,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-10,1937,1600,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-11,2339,1624,2881,7,300,900,2027-04-01,False
+MED008,Cetirizine 10 mg,Dị ứng,viên,2025-12,2669,1648,2881,7,300,900,2027-04-01,False
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-01,98,280725,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-02,110,285000,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-03,97,289275,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-04,105,293550,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-05,98,280725,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-06,109,285000,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-07,100,289275,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-08,84,293550,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-09,108,280725,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-10,96,285000,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-11,88,289275,57,14,10,540,2027-12-24,True
+MED009,Insulin glargine pen,Điều trị bệnh mạn tính,bút,2025-12,97,293550,57,14,10,540,2027-12-24,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-01,263,66980,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-02,344,68000,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-03,198,69020,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-04,396,70040,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-05,289,66980,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-06,159,68000,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-07,318,69020,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-08,26,70040,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-09,409,66980,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-10,197,68000,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-11,400,69020,219,12,20,540,2027-10-26,True
+MED010,Salbutamol inhaler,Hô hấp,bình,2025-12,313,70040,219,12,20,540,2027-10-26,True
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-01,5239,2266,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-02,7907,2300,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-03,6719,2334,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-04,5778,2369,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-05,7685,2266,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-06,1222,2300,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-07,5064,2334,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-08,6154,2369,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-09,3025,2266,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-10,1267,2300,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-11,1931,2334,2893,8,500,540,2027-04-12,False
+MED011,Amoxicillin 500 mg,Kháng sinh,viên,2025-12,3141,2369,2893,8,500,540,2027-04-12,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-01,0,8372,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-02,0,8500,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-03,165,8628,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-04,0,8755,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-05,1320,8372,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-06,1320,8500,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-07,1320,8628,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-08,0,8755,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-09,165,8372,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-10,4180,8500,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-11,0,8628,367,10,100,720,2027-06-16,False
+MED012,Azithromycin 500 mg,Kháng sinh,viên,2025-12,0,8755,367,10,100,720,2027-06-16,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-01,1080,7092,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-02,135,7200,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-03,3420,7308,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-04,315,7416,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-05,315,7092,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-06,2250,7200,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-07,135,7308,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-08,1080,7416,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-09,0,7092,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-10,0,7200,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-11,1080,7308,525,12,100,720,2027-08-24,False
+MED013,Cefixime 200 mg,Kháng sinh,viên,2025-12,2250,7416,525,12,100,720,2027-08-24,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-01,334,26102,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-02,261,26500,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-03,398,26897,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-04,365,27295,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-05,521,26102,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-06,358,26500,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-07,437,26897,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-08,418,27295,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-09,365,26102,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-10,295,26500,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-11,304,26897,186,9,24,900,2027-08-23,False
+MED014,Cough syrup 100 ml,Ho - cảm,chai,2025-12,428,27295,186,9,24,900,2027-08-23,False
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-01,1030,6304,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-02,2452,6400,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-03,1828,6496,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-04,650,6592,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-05,2631,6304,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-06,2126,6400,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-07,1674,6496,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-08,1516,6592,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-09,1892,6304,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-10,2132,6400,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-11,2702,6496,716,11,100,900,2027-05-27,True
+MED015,Montelukast 10 mg,Hô hấp,viên,2025-12,1897,6592,716,11,100,900,2027-05-27,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-01,2813,3842,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-02,2432,3900,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-03,2291,3958,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-04,2931,4017,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-05,2874,3842,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-06,2866,3900,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-07,2814,3958,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-08,2450,4017,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-09,2645,3842,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-10,3078,3900,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-11,3303,3958,2598,8,300,720,2027-07-19,True
+MED016,Clopidogrel 75 mg,Tim mạch,viên,2025-12,2608,4017,2598,8,300,720,2027-07-19,True
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-01,2444,2561,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-02,1122,2600,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-03,2389,2639,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-04,3902,2678,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-05,2015,2561,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-06,2610,2600,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-07,2224,2639,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-08,2963,2678,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-09,2357,2561,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-10,2567,2600,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-11,290,2639,1696,8,250,540,2027-08-25,False
+MED017,Pantoprazole 40 mg,Tiêu hóa,viên,2025-12,1539,2678,1696,8,250,540,2027-08-25,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-01,312,1084,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-02,91,1100,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-03,312,1116,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-04,91,1133,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-05,0,1084,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-06,0,1100,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-07,0,1116,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-08,91,1133,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-09,650,1084,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-10,312,1100,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-11,650,1116,89,14,100,540,2027-05-26,False
+MED018,Dexamethasone 0.5 mg,Kháng viêm,viên,2025-12,0,1133,89,14,100,540,2027-05-26,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-01,1487,3152,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-02,1671,3200,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-03,1486,3248,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-04,1846,3296,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-05,2673,3152,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-06,2271,3200,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-07,2429,3248,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-08,1797,3296,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-09,1674,3152,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-10,2121,3200,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-11,1637,3248,1143,8,200,540,2027-05-17,False
+MED019,Calcium + D3,Vitamin - khoáng chất,viên,2025-12,1436,3296,1143,8,200,540,2027-05-17,False
+MED020,Epinephrine injection,Cấp cứu,ống,2025-01,12,44325,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-02,0,45000,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-03,12,45675,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-04,0,46350,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-05,0,44325,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-06,0,45000,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-07,0,45675,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-08,88,46350,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-09,0,44325,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-10,42,45000,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-11,5,45675,43,15,5,365,2028-01-18,True
+MED020,Epinephrine injection,Cấp cứu,ống,2025-12,88,46350,43,15,5,365,2028-01-18,True
