@@ -829,7 +829,11 @@ expiry_count = (
 )
 
 # Top-level information and period context.
-st.caption(f"Nguồn: **{source_label}** · Kỳ phân tích: **{start_period} đến {end_period}** · Số dòng dữ liệu: **{len(period_rows):,}**")
+st.caption(
+    f"Nguồn: **{source_label}** · "
+    f"Kỳ phân tích: **{start_period} đến {end_period}** · "
+    f"Số bản ghi trong kỳ: **{format_vi_number(len(period_rows))}**"
+)
 if len(available_months) < 3:
     st.warning("Dữ liệu có dưới 3 tháng. Ứng dụng vẫn tính ABC nhưng chưa đủ cơ sở tính CV XYZ đáng tin cậy.")
 if (results["months_observed"] < 3).any():
@@ -885,8 +889,30 @@ with tab_overview:
 
     # Cột bên trái: Ma trận ABC-XYZ
     with m1:
+                alerts_display = (
+            alerts[display_cols]
+            .rename(columns=rename_map)
+            .copy()
+        )
+
+        # Định dạng các chỉ tiêu số
+        for col in [
+            "Tồn hiện tại",
+            "Điểm đặt hàng lại",
+            "SL đặt gợi ý",
+            "Số ngày đến hạn"
+        ]:
+            if col in alerts_display.columns:
+                alerts_display[col] = (
+                    alerts_display[col].map(
+                        lambda x: format_vi_number(x)
+                        if pd.notna(x) else "—"
+                    )
+                )
+
         st.dataframe(
-            matrix,
+            alerts_display,
+            hide_index=True,
             use_container_width=True
         )
         st.caption(
@@ -1152,13 +1178,56 @@ with tab_policy:
     order_view = results[results["suggested_order_qty"] > 0].copy().sort_values(["below_rop", "period_value"], ascending=[False, False])
     if order_view.empty:
         st.info("Không có SKU nào có lượng đặt gợi ý lớn hơn 0 theo cấu hình hiện tại.")
-    else:
-        order_cols = ["product_id", "product_name", "abc_xyz", "current_stock", "reorder_point", "target_stock_level", "suggested_order_qty", "min_order_qty", "lead_time_days", "is_critical"]
-        st.dataframe(order_view[order_cols].rename(columns={
-            "product_id": "Mã SKU", "product_name": "Tên sản phẩm", "abc_xyz": "Ô", "current_stock": "Tồn hiện tại",
-            "reorder_point": "ROP", "target_stock_level": "Mức tồn mục tiêu", "suggested_order_qty": "SL đặt gợi ý",
-            "min_order_qty": "MOQ", "lead_time_days": "Lead time (ngày)", "is_critical": "Mặt hàng quan trọng"
-        }), hide_index=True, use_container_width=True)
+        else:
+        order_cols = [
+            "product_id",
+            "product_name",
+            "abc_xyz",
+            "current_stock",
+            "reorder_point",
+            "target_stock_level",
+            "suggested_order_qty",
+            "min_order_qty",
+            "lead_time_days",
+            "is_critical"
+        ]
+
+        order_display = (
+            order_view[order_cols]
+            .rename(columns={
+                "product_id": "Mã SKU",
+                "product_name": "Tên sản phẩm",
+                "abc_xyz": "Nhóm ABC–XYZ",
+                "current_stock": "Tồn hiện tại",
+                "reorder_point": "ROP",
+                "target_stock_level": "Mức tồn mục tiêu",
+                "suggested_order_qty": "SL đặt gợi ý",
+                "min_order_qty": "MOQ",
+                "lead_time_days": "Lead time (ngày)",
+                "is_critical": "Mặt hàng quan trọng"
+            })
+            .copy()
+        )
+
+        # Định dạng số lượng và thời gian
+        for col in [
+            "Tồn hiện tại",
+            "ROP",
+            "Mức tồn mục tiêu",
+            "SL đặt gợi ý",
+            "MOQ",
+            "Lead time (ngày)"
+        ]:
+            if col in order_display.columns:
+                order_display[col] = (
+                    order_display[col].map(format_vi_number)
+                )
+
+        st.dataframe(
+            order_display,
+            hide_index=True,
+            use_container_width=True
+        )
     # Excel export for results and policy reference.
     excel_buffer = io.BytesIO()
     try:
