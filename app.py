@@ -601,7 +601,7 @@ st.caption(
     "dựa trên phương pháp ABC–XYZ."
 )
 with st.sidebar:
-        st.header("1. Ngành hàng")
+    st.header("1. Ngành hàng")
 
     industry_options = list(INDUSTRY_PROFILES.keys())
 
@@ -640,7 +640,7 @@ with st.sidebar:
         st.warning("Chưa tìm thấy file dữ liệu mẫu của ngành này.")
 
     st.divider()
-    st.header("2. Ngưỡng phân loại")
+    st.header("3. Ngưỡng phân loại")
 
     abc_a_cutoff = st.number_input(
         "Điểm kết thúc tích lũy nhóm A (%)",
