@@ -1,0 +1,119 @@
+
+/* =========================================
+   ABC–XYZ INVENTORY - DESIGN SYSTEM
+   Modern Teal / Navy / Soft Gray
+========================================= */
+
+/* Main application */
+[data-testid="stAppViewContainer"] {
+    background-color: #F7FAFC;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+.block-container {
+    max-width: 1440px;
+    padding-top: 1.8rem;
+    padding-bottom: 2rem;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background-color: #EAF2F5;
+    border-right: 1px solid #DCE7EC;
+}
+
+/* Headings: Times New Roman */
+h1, h2, h3, h4 {
+    font-family: "Times New Roman", Times, serif !important;
+    color: #172B4D !important;
+    font-weight: 700 !important;
+}
+
+h1 {
+    font-size: 2.3rem !important;
+}
+
+h2 {
+    font-size: 1.8rem !important;
+}
+
+h3 {
+    font-size: 1.4rem !important;
+}
+
+/* Body text */
+body {
+    color: #263746;
+}
+
+/* KPI cards */
+[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #DCE7EC;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(23, 43, 77, 0.04);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #526477;
+    font-size: 0.85rem;
+}
+
+[data-testid="stMetricValue"] {
+    color: #0F766E;
+    font-weight: 700;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    border-bottom: 1px solid #DCE7EC;
+}
+
+.stTabs [data-baseweb="tab"] {
+    background-color: #EAF2F5;
+    border-radius: 9px 9px 0 0;
+    padding: 10px 16px;
+    color: #526477;
+    font-weight: 600;
+}
+
+.stTabs [data-baseweb="tab"][aria-selected="true"] {
+    background-color: #0F766E;
+    color: #FFFFFF;
+}
+
+/* Data tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid #DCE7EC;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Buttons */
+div.stButton > button,
+div.stDownloadButton > button {
+    border-radius: 10px;
+    font-weight: 600;
+    min-height: 40px;
+}
+
+/* Input fields */
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input {
+    border-radius: 8px;
+}
+
+/* Alerts and information boxes */
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* Dividers */
+hr {
+    border-color: #DCE7EC;
+}
