@@ -1184,11 +1184,25 @@ with tab_policy:
     "hoặc yêu cầu quản lý theo lô, cần bổ sung dữ liệu phù hợp "
     "và kiểm tra trước khi áp dụng vào vận hành."
 )
+    
     st.subheader("Danh sách đề xuất bổ sung")
-    order_view = results[results["suggested_order_qty"] > 0].copy().sort_values(["below_rop", "period_value"], ascending=[False, False])
+
+    order_view = (
+        results[results["suggested_order_qty"] > 0]
+        .copy()
+        .sort_values(
+            ["below_rop", "period_value"],
+            ascending=[False, False]
+        )
+    )
+
     if order_view.empty:
-        st.info("Không có SKU nào có lượng đặt gợi ý lớn hơn 0 theo cấu hình hiện tại.")
-        else:
+        st.info(
+            "Không có SKU nào có lượng đặt gợi ý lớn hơn 0 "
+            "theo cấu hình hiện tại."
+        )
+
+    else:
         order_cols = [
             "product_id",
             "product_name",
