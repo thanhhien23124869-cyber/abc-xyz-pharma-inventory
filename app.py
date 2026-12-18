@@ -40,70 +40,78 @@ except ImportError:
 
 DEFAULT_POLICIES = {
     "AX": {
-        "priority": "Rất cao", "review_days": 1,
-        "review": "Theo dõi liên tục; rà soát hằng ngày",
-        "control": "Kiểm soát chặt; kiểm kê chu kỳ thường xuyên; cảnh báo khi chạm ROP",
-        "replenishment": "Có thể tự động tạo đề xuất đặt hàng khi đạt ROP; bắt buộc người có thẩm quyền duyệt PO",
-        "note": "Giá trị cao và nhu cầu ổn định: phù hợp với ROP/min–max và nhà cung cấp có lead time tin cậy.",
+        "priority": "Rất cao",
+        "review_days": 1,
+        "review": "Rà soát hằng ngày",
+        "control": "Kiểm soát chặt; kiểm kê thường xuyên và theo dõi ROP.",
+        "replenishment": "Ưu tiên bổ sung theo ROP hoặc min–max; duy trì nguồn cung ổn định.",
+        "note": "Giá trị cao, nhu cầu ổn định: ưu tiên độ chính xác tồn kho và khả năng đáp ứng."
     },
     "AY": {
-        "priority": "Rất cao", "review_days": 3,
-        "review": "Rà soát 2–3 ngày/lần và trước mùa cao điểm",
-        "control": "Kiểm soát chặt; cập nhật dự báo và theo dõi biến động",
-        "replenishment": "Đặt theo ROP có điều chỉnh; người mua duyệt thay đổi lớn về lượng đặt",
-        "note": "Giá trị cao, nhu cầu dao động vừa: tăng dự phòng có căn cứ và cập nhật kế hoạch theo mùa/khuyến mãi.",
+        "priority": "Rất cao",
+        "review_days": 3,
+        "review": "Rà soát 2–3 ngày/lần",
+        "control": "Theo dõi biến động nhu cầu, cập nhật dự báo và kế hoạch cung ứng.",
+        "replenishment": "Đặt theo ROP có điều chỉnh; xem xét biến động nhu cầu và mùa vụ.",
+        "note": "Giá trị cao, nhu cầu biến động vừa: cần kiểm soát dự báo và tồn kho đệm."
     },
     "AZ": {
-        "priority": "Rất cao", "review_days": 3,
+        "priority": "Rất cao",
+        "review_days": 3,
         "review": "Rà soát ngoại lệ hằng ngày hoặc hằng tuần",
-        "control": "Kiểm soát thủ công; kiểm tra nguyên nhân nhu cầu bất thường",
-        "replenishment": "Lô nhỏ, đặt linh hoạt; không tự động tăng tồn kho chỉ vì một đợt tăng nhu cầu",
-        "note": "Giá trị cao, nhu cầu khó dự báo: ưu tiên xác minh nhu cầu, lead time và khả năng cung ứng trước khi đặt.",
+        "control": "Kiểm tra các biến động bất thường và xác minh nhu cầu trước khi bổ sung.",
+        "replenishment": "Ưu tiên đặt hàng linh hoạt, chia nhỏ lượng đặt khi phù hợp.",
+        "note": "Giá trị cao, nhu cầu biến động mạnh: tránh quyết định bổ sung chỉ dựa trên nhu cầu bình quân."
     },
     "BX": {
-        "priority": "Cao", "review_days": 7,
+        "priority": "Cao",
+        "review_days": 7,
         "review": "Rà soát hằng tuần",
-        "control": "Kiểm kê chu kỳ định kỳ; theo dõi tồn kho tối thiểu/tối đa",
-        "replenishment": "Đặt theo min–max hoặc ROP; gom đơn khi không làm tăng rủi ro hết hạn",
-        "note": "Giá trị trung bình và nhu cầu ổn định: có thể chuẩn hóa quy trình bổ sung.",
+        "control": "Kiểm kê định kỳ và theo dõi mức tồn tối thiểu/tối đa.",
+        "replenishment": "Bổ sung theo ROP hoặc min–max; cân nhắc gom đơn hàng phù hợp.",
+        "note": "Giá trị trung bình, nhu cầu ổn định: có thể chuẩn hóa quy trình kiểm soát."
     },
     "BY": {
-        "priority": "Cao", "review_days": 7,
+        "priority": "Cao",
+        "review_days": 7,
         "review": "Rà soát hằng tuần",
-        "control": "Theo dõi biến động theo tháng; kiểm tra hàng có tính mùa vụ",
-        "replenishment": "Điều chỉnh lượng đặt theo mùa và dự báo; cân nhắc tồn kho đệm vừa phải",
-        "note": "Giá trị và biến động ở mức trung bình: kết hợp min–max với rà soát dự báo.",
+        "control": "Theo dõi xu hướng nhu cầu, mùa vụ và các chương trình bán hàng.",
+        "replenishment": "Điều chỉnh lượng đặt theo dự báo và kế hoạch nhu cầu.",
+        "note": "Giá trị trung bình, nhu cầu biến động vừa: kết hợp ROP và rà soát dự báo."
     },
     "BZ": {
-        "priority": "Trung bình", "review_days": 7,
+        "priority": "Trung bình",
+        "review_days": 7,
         "review": "Rà soát hằng tuần hoặc trước mỗi lần mua",
-        "control": "Kiểm soát ngoại lệ; điều tra các tháng tăng/giảm đột biến",
-        "replenishment": "Ưu tiên lô nhỏ/đặt theo nhu cầu xác nhận; hạn chế tích trữ dài ngày",
-        "note": "Nhu cầu khó dự báo: tránh đặt lớn theo mức trung bình đơn thuần.",
+        "control": "Kiểm soát ngoại lệ và tìm nguyên nhân biến động nhu cầu.",
+        "replenishment": "Ưu tiên lượng đặt linh hoạt; xác nhận nhu cầu trước khi bổ sung.",
+        "note": "Giá trị trung bình, nhu cầu biến động mạnh: hạn chế đặt lượng lớn thiếu căn cứ."
     },
     "CX": {
-        "priority": "Thấp", "review_days": 30,
+        "priority": "Thấp",
+        "review_days": 30,
         "review": "Rà soát hằng tháng",
-        "control": "Quản lý đơn giản; kiểm kê chu kỳ ít thường xuyên hơn nhóm A",
-        "replenishment": "Min–max/2-bin; có thể gom đơn nếu MOQ, hạn dùng và sức chứa cho phép",
-        "note": "Giá trị thấp, nhu cầu ổn định: tối ưu chi phí xử lý nhưng vẫn tuân thủ FEFO.",
+        "control": "Quản lý đơn giản và kiểm kê định kỳ.",
+        "replenishment": "Có thể sử dụng min–max hoặc phương pháp 2-bin; cân nhắc gom đơn.",
+        "note": "Giá trị thấp, nhu cầu ổn định: tối ưu chi phí quản lý và xử lý đơn hàng."
     },
     "CY": {
-        "priority": "Thấp", "review_days": 14,
-        "review": "Rà soát 2 tuần/lần và trước mùa cao điểm",
-        "control": "Theo dõi mùa vụ, chương trình bán hàng và hạn dùng",
-        "replenishment": "Đặt theo kế hoạch mùa vụ; tránh mua vượt nhu cầu trong thời hạn sử dụng",
-        "note": "Giá trị thấp nhưng có biến động: bổ sung có kế hoạch, không chỉ dựa vào tồn kho bình quân.",
+        "priority": "Thấp",
+        "review_days": 14,
+        "review": "Rà soát 2 tuần/lần",
+        "control": "Theo dõi xu hướng nhu cầu, mùa vụ và biến động thị trường.",
+        "replenishment": "Lập kế hoạch bổ sung theo dự báo; điều chỉnh tồn kho đệm khi cần.",
+        "note": "Giá trị thấp, nhu cầu biến động vừa: cần cân đối lượng đặt và mức tồn."
     },
     "CZ": {
-        "priority": "Cần xem xét", "review_days": 30,
-        "review": "Rà soát hằng tháng; rà soát danh mục định kỳ",
-        "control": "Kiểm tra hàng chậm luân chuyển, tháng không phát sinh nhu cầu và nguy cơ hết hạn",
-        "replenishment": "Đặt khi có nhu cầu xác nhận; hạn chế tồn kho mới và kiểm tra MOQ/lead time",
-        "note": "Có thể xem xét tinh giản danh mục, nhưng KHÔNG tự động ngừng thuốc: phải kiểm tra tính thiết yếu, phác đồ/danh mục được phép, thay thế, đăng ký lưu hành và phê duyệt chuyên môn.",
+        "priority": "Cần xem xét",
+        "review_days": 30,
+        "review": "Rà soát hằng tháng và định kỳ danh mục",
+        "control": "Kiểm tra hàng chậm luân chuyển, tồn kho dư thừa và các tháng không phát sinh nhu cầu.",
+        "replenishment": "Chỉ bổ sung khi có căn cứ nhu cầu; xem xét MOQ và thời gian cung ứng.",
+        "note": "Giá trị thấp, nhu cầu biến động mạnh: cần đánh giá hiệu quả tồn kho và sự cần thiết của từng mặt hàng."
     },
 }
-
 ABC_LABELS = {"A": "Giá trị cao", "B": "Giá trị trung bình", "C": "Giá trị thấp"}
 XYZ_LABELS = {"X": "Nhu cầu ổn định", "Y": "Biến động vừa", "Z": "Biến động mạnh"}
 Z_VALUES = {90.0: 1.282, 95.0: 1.645, 97.5: 1.960, 99.0: 2.326}
@@ -815,10 +823,13 @@ with tab_policy:
         "SL đặt gợi ý được làm tròn lên bội số MOQ. Các con số là gợi ý tính toán, không phải lệnh mua hàng."
     )
     st.warning(
-        "**Giới hạn quan trọng:** vì đầu vào là dữ liệu tổng hợp theo tháng, độ lệch chuẩn ngày được xấp xỉ từ độ lệch chuẩn tháng; "
-        "công thức giả định nhu cầu ngày tương đối độc lập và lead time ổn định. Với thuốc có nhu cầu gián đoạn, mùa vụ mạnh, "
-        "lead time biến động hoặc hạn dùng ngắn, cần mô hình dự báo/cấp tồn kho chuyên sâu và kiểm tra dữ liệu theo ngày/lô."
-    )
+    "**Giới hạn quan trọng:** Dữ liệu đầu vào được tổng hợp theo tháng, "
+    "nên độ lệch chuẩn nhu cầu ngày được xấp xỉ từ độ lệch chuẩn tháng. "
+    "Công thức giả định nhu cầu ngày tương đối độc lập và thời gian cung ứng ổn định. "
+    "Với mặt hàng có nhu cầu gián đoạn, mùa vụ mạnh, lead time biến động "
+    "hoặc yêu cầu quản lý theo lô, cần bổ sung dữ liệu phù hợp "
+    "và kiểm tra trước khi áp dụng vào vận hành."
+)
     st.subheader("Danh sách đề xuất bổ sung")
     order_view = results[results["suggested_order_qty"] > 0].copy().sort_values(["below_rop", "period_value"], ascending=[False, False])
     if order_view.empty:
