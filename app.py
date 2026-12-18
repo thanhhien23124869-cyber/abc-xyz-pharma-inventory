@@ -674,8 +674,9 @@ with tab_overview:
     if not abc_summary.empty:
         chart_df = abc_summary.set_index("abc")[["period_value"]]
         st.bar_chart(chart_df, use_container_width=True)
-    st.subheader("Các SKU cần chú ý trước")
-        alert_mask = (
+        st.subheader("Các SKU cần chú ý trước")
+
+    alert_mask = (
         results["below_rop"]
         | (
             (results["abc"] == "A")
@@ -702,7 +703,7 @@ with tab_overview:
         ]
 
         if has_expiry_data:
-            display_cols.insert(6, "days_to_nearest_expiry")
+            display_cols.append("days_to_nearest_expiry")
 
         rename_map = {
             "product_id": "Mã SKU",
@@ -723,15 +724,30 @@ with tab_overview:
 
 with tab_sku:
     st.subheader("Kết quả phân loại và chỉ số từng SKU")
+
     all_classes = ["Tất cả", "A", "B", "C"]
-    selected_abc = st.selectbox("Lọc theo nhóm ABC", all_classes, key="filter_abc")
-    selected_xyz = st.selectbox("Lọc theo nhóm XYZ", ["Tất cả", "X", "Y", "Z", "N/D"], key="filter_xyz")
+
+    selected_abc = st.selectbox(
+        "Lọc theo nhóm ABC",
+        all_classes,
+        key="filter_abc"
+    )
+
+    selected_xyz = st.selectbox(
+        "Lọc theo nhóm XYZ",
+        ["Tất cả", "X", "Y", "Z", "N/D"],
+        key="filter_xyz"
+    )
+
     view = results.copy()
+
     if selected_abc != "Tất cả":
         view = view[view["abc"] == selected_abc]
+
     if selected_xyz != "Tất cả":
         view = view[view["xyz"] == selected_xyz]
-        detail_cols = [
+
+    detail_cols = [
         "product_id", "product_name", "category",
         "abc", "xyz", "abc_xyz", "period_value",
         "value_share", "avg_monthly_demand",
@@ -742,19 +758,49 @@ with tab_sku:
     ]
 
     if has_expiry_data:
-        detail_cols.append("expiry_warning")
+        detail_cols.extend([
+            "days_to_nearest_expiry",
+            "expiry_warning"
+        ])
 
     display = view[detail_cols].copy()
+
     display = display.rename(columns={
-        "product_id": "Mã SKU", "product_name": "Tên sản phẩm", "category": "Danh mục", "abc": "ABC", "xyz": "XYZ",
-        "abc_xyz": "Ô", "period_value": "Giá trị tiêu thụ (đ)", "value_share": "Tỷ trọng giá trị",
-        "avg_monthly_demand": "Nhu cầu TB/tháng", "std_monthly_demand": "Độ lệch chuẩn tháng", "cv": "CV",
-        "current_stock": "Tồn hiện tại", "safety_stock": "Tồn kho an toàn", "reorder_point": "ROP",
-        "suggested_order_qty": "SL đặt gợi ý", "days_of_cover": "Số ngày tồn đáp ứng", "is_critical": "Thiết yếu", "expiry_warning": "Cảnh báo hạn"
+        "product_id": "Mã SKU",
+        "product_name": "Tên sản phẩm",
+        "category": "Danh mục",
+        "abc": "ABC",
+        "xyz": "XYZ",
+        "abc_xyz": "Nhóm ABC–XYZ",
+        "period_value": "Giá trị tiêu thụ",
+        "value_share": "Tỷ trọng giá trị",
+        "avg_monthly_demand": "Nhu cầu TB/tháng",
+        "std_monthly_demand": "Độ lệch chuẩn tháng",
+        "cv": "CV",
+        "current_stock": "Tồn hiện tại",
+        "safety_stock": "Tồn kho an toàn",
+        "reorder_point": "ROP",
+        "suggested_order_qty": "SL đặt gợi ý",
+        "days_of_cover": "Số ngày tồn đáp ứng",
+        "is_critical": "Mặt hàng quan trọng",
+        "days_to_nearest_expiry": "Ngày đến hạn gần nhất",
+        "expiry_warning": "Cảnh báo hạn"
     })
-    st.dataframe(display, hide_index=True, use_container_width=True)
-    st.download_button("Tải kết quả SKU dạng CSV", data=format_results_for_export(results).to_csv(index=False).encode("utf-8-sig"),
-                       file_name="ket_qua_abc_xyz_duoc_pham.csv", mime="text/csv")
+
+    st.dataframe(
+        display,
+        hide_index=True,
+        use_container_width=True
+    )
+
+    st.download_button(
+        "Tải kết quả SKU dạng CSV",
+        data=format_results_for_export(results).to_csv(
+            index=False
+        ).encode("utf-8-sig"),
+        file_name="abc_xyz_inventory_results.csv",
+        mime="text/csv"
+    )
 
 with tab_policy:
     st.subheader("Bảng chính sách tham khảo cho 9 ô")
