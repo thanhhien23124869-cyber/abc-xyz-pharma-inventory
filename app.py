@@ -881,38 +881,20 @@ if feature_flags.get("expiry_management", False):
 else:
     tab_ai, tab_guide = tabs[3:]
 
+
 with tab_overview:
     st.subheader("Ma trận ABC–XYZ 9 ô")
-    st.caption("Số SKU trong từng ô; SKU chưa đủ dữ liệu XYZ được theo dõi riêng, không ép vào X/Y/Z.")
-    
+    st.caption(
+        "Số SKU trong từng ô; SKU chưa đủ dữ liệu XYZ "
+        "được theo dõi riêng, không ép vào X/Y/Z."
+    )
+
     m1, m2 = st.columns([1, 1.6])
 
-    # Cột bên trái: Ma trận ABC-XYZ
+    # Cột trái: Ma trận ABC–XYZ
     with m1:
-                alerts_display = (
-            alerts[display_cols]
-            .rename(columns=rename_map)
-            .copy()
-        )
-
-        # Định dạng các chỉ tiêu số
-        for col in [
-            "Tồn hiện tại",
-            "Điểm đặt hàng lại",
-            "SL đặt gợi ý",
-            "Số ngày đến hạn"
-        ]:
-            if col in alerts_display.columns:
-                alerts_display[col] = (
-                    alerts_display[col].map(
-                        lambda x: format_vi_number(x)
-                        if pd.notna(x) else "—"
-                    )
-                )
-
         st.dataframe(
-            alerts_display,
-            hide_index=True,
+            matrix,
             use_container_width=True
         )
         st.caption(
@@ -920,7 +902,7 @@ with tab_overview:
             "cột = XYZ (X ổn định → Z biến động mạnh)."
         )
 
-    # Cột bên phải: Cơ cấu giá trị ABC
+    # Cột phải: Cơ cấu giá trị ABC
     with m2:
         if total_value > 0:
             summary_show = abc_summary.copy()
@@ -959,7 +941,6 @@ with tab_overview:
                 use_container_width=True
             )
 
-        # Thông tin ngưỡng phân loại
         st.info(
             f"Ngưỡng đang dùng: A đến {abc_a_cutoff:.1f}% giá trị tích lũy; "
             f"C mục tiêu {abc_c_share:.1f}% "
@@ -969,11 +950,18 @@ with tab_overview:
             f"CV Z > {cv_y_cutoff:.2f}."
         )
 
+    # Cơ cấu giá trị ABC
     st.subheader("Cơ cấu giá trị ABC")
+
     if not abc_summary.empty:
         chart_df = abc_summary.set_index("abc")[["period_value"]]
-        st.bar_chart(chart_df, use_container_width=True)
-        st.subheader("Các SKU cần chú ý trước")
+        st.bar_chart(
+            chart_df,
+            use_container_width=True
+        )
+
+    # Danh sách cảnh báo
+    st.subheader("Các SKU cần chú ý trước")
 
     alert_mask = (
         results["below_rop"]
@@ -990,6 +978,7 @@ with tab_overview:
 
     if alerts.empty:
         st.success("Chưa phát hiện SKU cần chú ý.")
+
     else:
         display_cols = [
             "product_id",
@@ -1015,8 +1004,29 @@ with tab_overview:
             "is_critical": "Mặt hàng quan trọng"
         }
 
+        alerts_display = (
+            alerts[display_cols]
+            .rename(columns=rename_map)
+            .copy()
+        )
+
+        # Định dạng số liệu trong bảng cảnh báo
+        for col in [
+            "Tồn hiện tại",
+            "Điểm đặt hàng lại",
+            "SL đặt gợi ý",
+            "Số ngày đến hạn"
+        ]:
+            if col in alerts_display.columns:
+                alerts_display[col] = (
+                    alerts_display[col].map(
+                        lambda x: format_vi_number(x)
+                        if pd.notna(x) else "—"
+                    )
+                )
+
         st.dataframe(
-            alerts[display_cols].rename(columns=rename_map),
+            alerts_display,
             hide_index=True,
             use_container_width=True
         )
