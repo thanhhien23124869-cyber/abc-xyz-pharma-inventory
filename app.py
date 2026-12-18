@@ -27,11 +27,14 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from config.industry_profiles import (
+    INDUSTRY_PROFILES,
+    DEFAULT_INDUSTRY
+)
+
 
 APP_DIR = Path(__file__).resolve().parent
 
-GENERAL_SAMPLE_CSV = APP_DIR / "sample_inventory_data.csv"
-PHARMA_SAMPLE_CSV = APP_DIR / "sample_pharma_data.csv"
 try:
     from dotenv import load_dotenv
     load_dotenv(APP_DIR / ".env")
@@ -598,32 +601,43 @@ st.caption(
     "dựa trên phương pháp ABC–XYZ."
 )
 with st.sidebar:
-    st.header("1. Dữ liệu đầu vào")
+        st.header("1. Ngành hàng")
+
+    industry_options = list(INDUSTRY_PROFILES.keys())
+
+    industry_key = st.selectbox(
+        "Chọn ngành hàng",
+        options=industry_options,
+        index=industry_options.index(DEFAULT_INDUSTRY),
+        format_func=lambda key: INDUSTRY_PROFILES[key]["name"],
+        key="industry_profile"
+    )
+
+    industry_profile = INDUSTRY_PROFILES[industry_key]
+    feature_flags = industry_profile["features"]
+
+    st.caption(industry_profile["description"])
+
+    st.divider()
+    st.header("2. Dữ liệu đầu vào")
 
     uploaded = st.file_uploader(
         "Tải dữ liệu Excel/CSV",
         type=["csv", "xlsx", "xls"]
     )
 
-    sample_type = st.selectbox(
-        "Chọn bộ dữ liệu mẫu",
-        ["Tổng quát", "Dược phẩm"]
-    )
+    sample_path = APP_DIR / industry_profile["sample_file"]
 
-    sample_path = (
-        GENERAL_SAMPLE_CSV
-        if sample_type == "Tổng quát"
-        else PHARMA_SAMPLE_CSV
-    )
-
-    if sample_path.exists():
+    if sample_path.is_file():
         st.download_button(
-            "Tải CSV mẫu",
+            "Tải dữ liệu mẫu",
             data=sample_path.read_bytes(),
             file_name=sample_path.name,
             mime="text/csv",
-            use_container_width=True,
+            use_container_width=True
         )
+    else:
+        st.warning("Chưa tìm thấy file dữ liệu mẫu của ngành này.")
 
     st.divider()
     st.header("2. Ngưỡng phân loại")
@@ -696,17 +710,15 @@ try:
         raw_df = read_input_file(uploaded)
         source_label = uploaded.name
 
-    elif sample_path.exists():
+    elif sample_path.is_file():
         raw_df = pd.read_csv(
             sample_path,
             encoding="utf-8-sig"
         )
 
         source_label = (
-            "Dữ liệu mẫu tổng quát (minh họa)"
-            if sample_type == "Tổng quát"
-            else "Dữ liệu mẫu dược phẩm (minh họa)"
-        )
+    f"Dữ liệu mẫu: {industry_profile['name']} (minh họa)"
+)
 
     else:
         raw_df = None
@@ -755,7 +767,8 @@ total_skus = int(results["product_id"].nunique())
 short_skus = int(results["below_rop"].sum())
 not_classified = int((~results["xyz"].isin(["X", "Y", "Z"])).sum())
 has_expiry_data = (
-    "nearest_expiry_date" in results.columns
+    feature_flags.get("expiry_management", False)
+    and "nearest_expiry_date" in results.columns
     and results["nearest_expiry_date"].notna().any()
 )
 
