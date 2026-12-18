@@ -17,7 +17,7 @@ INDUSTRY_PROFILES = {
         "sample_file": "sample_inventory_data.csv",
 
         "features": {
-            "expiry_management": False,
+            "expiry_management": True,
             "batch_management": False,
             "critical_item_management": True,
         },
