@@ -452,6 +452,48 @@ def format_results_for_export(
     return results[
         [col for col in cols if col in results.columns]
     ].copy()
+def format_vi_number(value, decimals=0):
+    """Định dạng số theo quy ước Việt Nam."""
+    if pd.isna(value):
+        return "—"
+
+    number = float(value)
+
+    if not np.isfinite(number):
+        return "—"
+
+    formatted = f"{number:,.{decimals}f}"
+
+    return (
+        formatted
+        .replace(",", "_")
+        .replace(".", ",")
+        .replace("_", ".")
+    )
+
+
+def format_vi_percent(value, decimals=1):
+    """Chuyển tỷ lệ thập phân thành phần trăm."""
+    if pd.isna(value):
+        return "—"
+
+    return f"{format_vi_number(float(value) * 100, decimals)}%"
+
+
+def format_compact_number(value):
+    """Rút gọn giá trị lớn để hiển thị trong KPI."""
+    number = float(value)
+
+    if abs(number) >= 1_000_000_000:
+        return f"{format_vi_number(number / 1_000_000_000, 2)} tỷ"
+
+    if abs(number) >= 1_000_000:
+        return f"{format_vi_number(number / 1_000_000, 2)} triệu"
+
+    if abs(number) >= 1_000:
+        return f"{format_vi_number(number / 1_000, 2)} nghìn"
+
+    return format_vi_number(number)
 
 
 # ------------------------------- AI helper --------------------------------
@@ -796,7 +838,11 @@ if (results["months_observed"] < 3).any():
 metric_cols = st.columns(5 if has_expiry_data else 4)
 
 metric_cols[0].metric("Tổng SKU", f"{total_skus:,}")
-metric_cols[1].metric("Giá trị tiêu thụ", f"{total_value:,.0f}")
+metric_cols[1].metric(
+    "Giá trị tiêu thụ",
+    format_compact_number(total_value),
+    help=f"Giá trị đầy đủ: {format_vi_number(total_value)}"
+)
 metric_cols[2].metric("SKU tại/dưới ROP", f"{short_skus:,}")
 metric_cols[3].metric("SKU thiếu dữ liệu XYZ", f"{not_classified:,}")
 
@@ -841,12 +887,35 @@ with tab_overview:
     with m2:
         if total_value > 0:
             summary_show = abc_summary.copy()
-            summary_show["Nhóm"] = summary_show["abc"].map(ABC_LABELS).fillna(summary_show["abc"])
-            summary_show["Tỷ trọng giá trị"] = summary_show["value_share_pct"].map(lambda x: f"{x:.1f}%")
-            st.dataframe(summary_show[["Nhóm", "sku_count", "period_value", "Tỷ trọng giá trị"]].rename(columns={
-                "sku_count": "Số SKU",
-"period_value": "Giá trị tiêu thụ"
-            }), hide_index=True, use_container_width=True)
+
+summary_show["Nhóm"] = (
+    summary_show["abc"]
+    .map(ABC_LABELS)
+    .fillna(summary_show["abc"])
+)
+
+summary_show["Tỷ trọng giá trị"] = (
+    summary_show["value_share_pct"]
+    .map(lambda x: f"{format_vi_number(x, 1)}%")
+)
+
+summary_display = summary_show[
+    ["Nhóm", "sku_count", "period_value", "Tỷ trọng giá trị"]
+].rename(columns={
+    "sku_count": "Số SKU",
+    "period_value": "Giá trị tiêu thụ"
+})
+
+summary_display["Giá trị tiêu thụ"] = (
+    summary_display["Giá trị tiêu thụ"]
+    .map(format_vi_number)
+)
+
+st.dataframe(
+    summary_display,
+    hide_index=True,
+    use_container_width=True
+)
         st.info(
             f"Ngưỡng đang dùng: A đến {abc_a_cutoff:.1f}% giá trị tích lũy; C mục tiêu {abc_c_share:.1f}% "
             f"(ranh giới B/C = {100 - abc_c_share:.1f}%); CV X < {cv_x_cutoff:.2f}; "
@@ -969,6 +1038,59 @@ with tab_sku:
         "expiry_warning": "Cảnh báo hạn"
     })
 
+    # 1. Định dạng các giá trị số nguyên
+    for col in [
+        "Giá trị tiêu thụ",
+        "Tồn hiện tại",
+        "Tồn kho an toàn",
+        "ROP",
+        "SL đặt gợi ý"
+    ]:
+        if col in display.columns:
+            display[col] = display[col].map(format_vi_number)
+
+    # 2. Chỉ định dạng Tỷ trọng giá trị thành phần trăm
+    for col in ["Tỷ trọng giá trị"]:
+        if col in display.columns:
+            display[col] = display[col].map(format_vi_percent)
+
+    # 3. Giữ CV dạng số thập phân, làm tròn 2 chữ số
+    if "CV" in display.columns:
+        display["CV"] = display["CV"].map(
+            lambda x: format_vi_number(x, 2)
+            if pd.notna(x) else "—"
+        )
+
+    # 4. Làm tròn số ngày tồn đáp ứng
+    if "Số ngày tồn đáp ứng" in display.columns:
+        display["Số ngày tồn đáp ứng"] = (
+            display["Số ngày tồn đáp ứng"]
+            .map(
+                lambda x: format_vi_number(x)
+                if pd.notna(x) else "—"
+            )
+        )
+
+    # 5. Định dạng nhu cầu trung bình tháng
+    if "Nhu cầu TB/tháng" in display.columns:
+        display["Nhu cầu TB/tháng"] = (
+            display["Nhu cầu TB/tháng"]
+            .map(
+                lambda x: format_vi_number(x, 1)
+                if pd.notna(x) else "—"
+            )
+        )
+
+    # 6. Định dạng độ lệch chuẩn tháng
+    if "Độ lệch chuẩn tháng" in display.columns:
+        display["Độ lệch chuẩn tháng"] = (
+            display["Độ lệch chuẩn tháng"]
+            .map(
+                lambda x: format_vi_number(x, 2)
+                if pd.notna(x) else "—"
+            )
+        )
+    
     st.dataframe(
         display,
         hide_index=True,
