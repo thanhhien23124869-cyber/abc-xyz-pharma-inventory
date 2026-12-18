@@ -1,0 +1,10 @@
+product_id,product_name,category,unit,month,demand_qty,unit_price,current_stock,lead_time_days,min_order_qty
+SKU001,Laptop,Thiết bị điện tử,cái,2025-01,40,15000000,20,14,5
+SKU001,Laptop,Thiết bị điện tử,cái,2025-02,42,15000000,20,14,5
+SKU001,Laptop,Thiết bị điện tử,cái,2025-03,38,15000000,20,14,5
+SKU002,Thùng carton,Vật tư đóng gói,cái,2025-01,500,8000,300,5,100
+SKU002,Thùng carton,Vật tư đóng gói,cái,2025-02,600,8000,300,5,100
+SKU002,Thùng carton,Vật tư đóng gói,cái,2025-03,450,8000,300,5,100
+SKU003,Ghế văn phòng,Nội thất,cái,2025-01,8,1200000,10,10,2
+SKU003,Ghế văn phòng,Nội thất,cái,2025-02,15,1200000,10,10,2
+SKU003,Ghế văn phòng,Nội thất,cái,2025-03,6,1200000,10,10,2
