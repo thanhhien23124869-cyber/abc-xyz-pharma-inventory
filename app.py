@@ -594,6 +594,15 @@ st.set_page_config(
     layout="wide"
 )
 
+# Load application design
+CSS_PATH = APP_DIR / "assets" / "style.css"
+
+if CSS_PATH.exists():
+    st.markdown(
+        f"<style>{CSS_PATH.read_text(encoding='utf-8')}</style>",
+        unsafe_allow_html=True
+    )
+
 st.title("📦 ABC–XYZ Inventory")
 
 st.caption(
