@@ -29,7 +29,8 @@ import streamlit as st
 
 
 APP_DIR = Path(__file__).resolve().parent
-GENERAL_SAMPLE_CSV = APP_DIR / "sample_inventory_data.csv" PHARMA_GENERAL_SAMPLE_CSV = APP_DIR / "sample_inventory_data.csv" PHARMA_SAMPLE_CSV = APP_DIR / "sample_pharma_data.csv"
+GENERAL_SAMPLE_CSV = APP_DGENERAL_SAMPLE_CSV = APP_DIR / "sample_inventory_data.csv"
+PHARMA_SAMPLE_CSV = APP_DIR / "sample_pharma_data.csv"
 try:
     from dotenv import load_dotenv
     load_dotenv(APP_DIR / ".env")
@@ -450,7 +451,30 @@ st.caption("Công cụ hỗ trợ ra quyết định tồn kho. Tính toán phâ
 
 with st.sidebar:
     st.header("1. Dữ liệu đầu vào")
-    uploaded = st.file_uploader("Tải dữ liệu Excel/CSV", type=["csv", "xlsx", "xls"])
+    uploaded = st.file_uploader(
+    "Tải dữ liệu Excel/CSV",
+    type=["csv", "xlsx", "xls"]
+)
+
+sample_type = st.selectbox(
+    "Chọn bộ dữ liệu mẫu",
+    ["Tổng quát", "Dược phẩm"]
+)
+
+sample_path = (
+    GENERAL_SAMPLE_CSV
+    if sample_type == "Tổng quát"
+    else PHARMA_SAMPLE_CSV
+)
+
+if sample_path.exists():
+    st.download_button(
+        "Tải CSV mẫu",
+        data=sample_path.read_bytes(),
+        file_name=sample_path.name,
+        mime="text/csv",
+        use_container_width=True,
+    )
     if SAMPLE_CSV.exists():
         st.download_button(
             "Tải CSV mẫu (12 tháng)",
@@ -479,17 +503,28 @@ with st.sidebar:
     }
     st.caption("Mặc định minh họa: A = 99%, B = 97,5%, C = 95%. Mức dịch vụ thực tế cần theo chính sách đơn vị và tính thiết yếu của thuốc.")
 
-# Load either uploaded data or sample data.
+# Load uploaded data or selected sample data.
 try:
     if uploaded is not None:
         raw_df = read_input_file(uploaded)
         source_label = uploaded.name
-    elif SAMPLE_CSV.exists():
-        raw_df = pd.read_csv(SAMPLE_CSV, encoding="utf-8-sig")
-        source_label = "Dữ liệu mẫu dược phẩm (minh họa)"
+
+    elif sample_path.exists():
+        raw_df = pd.read_csv(
+            sample_path,
+            encoding="utf-8-sig"
+        )
+
+        source_label = (
+            "Dữ liệu mẫu tổng quát (minh họa)"
+            if sample_type == "Tổng quát"
+            else "Dữ liệu mẫu dược phẩm (minh họa)"
+        )
+
     else:
         raw_df = None
         source_label = ""
+
 except Exception as exc:
     st.error(f"Không đọc được tệp: {exc}")
     st.stop()
