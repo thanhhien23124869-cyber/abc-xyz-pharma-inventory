@@ -682,7 +682,7 @@ with st.sidebar:
     )
 
     st.divider()
-    st.header("3. Mức dịch vụ mục tiêu")
+    st.header("4. Mức dịch vụ mục tiêu")
 
     service_levels = {
         "A": st.selectbox(
@@ -741,7 +741,7 @@ except Exception as exc:
 available_months = sorted(data["month"].unique())
 month_labels = [str(m) for m in available_months]
 with st.sidebar:
-    st.header("4. Kỳ phân tích")
+    st.header("5. Kỳ phân tích")
     start_label = st.selectbox("Từ tháng", month_labels, index=0)
     end_label = st.selectbox("Đến tháng", month_labels, index=len(month_labels) - 1)
 
@@ -793,14 +793,34 @@ metric_cols[3].metric("SKU thiếu dữ liệu XYZ", f"{not_classified:,}")
 
 if has_expiry_data:
     metric_cols[4].metric(
-        "SKU có hạn gần (≤60 ngày)",
+        "SKU hết hạn/gần hạn (≤60 ngày)",
         f"{expiry_count:,}"
     )
 
 # Tabs keep the app navigable without hiding core results.
-tab_overview, tab_sku, tab_policy, tab_ai, tab_guide = st.tabs([
-    "📊 Tổng quan & ma trận", "📦 Chi tiết SKU", "🧭 Chính sách & đặt hàng", "🤖 Trợ lý AI", "📘 Hướng dẫn dữ liệu"
+tab_labels = [
+    "📊 Tổng quan & ma trận",
+    "📦 Chi tiết SKU",
+    "🧭 Chính sách & đặt hàng"
+]
+
+if feature_flags.get("expiry_management", False):
+    tab_labels.append("📅 Hạn sử dụng")
+
+tab_labels.extend([
+    "🤖 Trợ lý AI",
+    "📘 Hướng dẫn dữ liệu"
 ])
+
+tabs = st.tabs(tab_labels)
+
+tab_overview, tab_sku, tab_policy = tabs[:3]
+
+if feature_flags.get("expiry_management", False):
+    tab_expiry = tabs[3]
+    tab_ai, tab_guide = tabs[4:]
+else:
+    tab_ai, tab_guide = tabs[3:]
 
 with tab_overview:
     st.subheader("Ma trận ABC–XYZ 9 ô")
@@ -865,7 +885,7 @@ with tab_overview:
             "current_stock": "Tồn hiện tại",
             "reorder_point": "Điểm đặt hàng lại",
             "suggested_order_qty": "SL đặt gợi ý",
-            "days_to_nearest_expiry": "Ngày đến hạn gần nhất",
+            "days_to_nearest_expiry": "Số ngày đến hạn",
             "is_critical": "Mặt hàng quan trọng"
         }
 
@@ -936,7 +956,7 @@ with tab_sku:
         "suggested_order_qty": "SL đặt gợi ý",
         "days_of_cover": "Số ngày tồn đáp ứng",
         "is_critical": "Mặt hàng quan trọng",
-        "days_to_nearest_expiry": "Ngày đến hạn gần nhất",
+        "days_to_nearest_expiry": "Số ngày đến hạn",
         "expiry_warning": "Cảnh báo hạn"
     })
 
@@ -1013,6 +1033,91 @@ with tab_policy:
                            file_name="abc_xyz_inventory_report.xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
+if feature_flags.get("expiry_management", False):
+    with tab_expiry:
+        st.subheader("Theo dõi hạn sử dụng theo SKU")
+
+        expiry_view = results[
+            results["nearest_expiry_date"].notna()
+        ].copy()
+
+        if expiry_view.empty:
+            st.info(
+                "Chưa có dữ liệu hạn sử dụng. "
+                "Bạn có thể bổ sung ngày hết hạn cho từng SKU "
+                "thông qua cột nearest_expiry_date."
+            )
+
+            st.caption(
+                "Ngày hết hạn sử dụng định dạng YYYY-MM-DD. "
+                "SKU không có hạn sử dụng có thể để trống."
+            )
+
+        else:
+            expiry_view["Tình trạng"] = np.select(
+                [
+                    expiry_view["days_to_nearest_expiry"] < 0,
+                    expiry_view["days_to_nearest_expiry"] <= 60
+                ],
+                [
+                    "Đã hết hạn",
+                    "Sắp hết hạn (≤60 ngày)"
+                ],
+                default="Còn hạn (>60 ngày)"
+            )
+
+            expiry_view = expiry_view.sort_values(
+                "days_to_nearest_expiry"
+            )
+
+            selected_status = st.selectbox(
+                "Lọc theo tình trạng",
+                [
+                    "Tất cả",
+                    "Đã hết hạn",
+                    "Sắp hết hạn (≤60 ngày)",
+                    "Còn hạn (>60 ngày)"
+                ],
+                key="expiry_status_filter"
+            )
+
+            if selected_status != "Tất cả":
+                expiry_view = expiry_view[
+                    expiry_view["Tình trạng"] == selected_status
+                ]
+
+            expiry_cols = [
+                "product_id",
+                "product_name",
+                "category",
+                "current_stock",
+                "nearest_expiry_date",
+                "days_to_nearest_expiry",
+                "Tình trạng"
+            ]
+
+            expiry_display = expiry_view[expiry_cols].rename(
+                columns={
+                    "product_id": "Mã SKU",
+                    "product_name": "Tên sản phẩm",
+                    "category": "Danh mục",
+                    "current_stock": "Tồn hiện tại",
+                    "nearest_expiry_date": "Ngày hết hạn gần nhất",
+                    "days_to_nearest_expiry": "Số ngày đến hạn"
+                }
+            )
+
+            st.dataframe(
+                expiry_display,
+                hide_index=True,
+                use_container_width=True
+            )
+
+            st.caption(
+                "Ngưỡng cảnh báo sắp hết hạn hiện tại là 60 ngày. "
+                "Chức năng đang theo dõi ngày hết hạn gần nhất ở cấp SKU, "
+                "chưa quản lý chi tiết từng lô hàng."
+            )
 with tab_ai:
     st.subheader("AI hỗ trợ diễn giải và ưu tiên hành động")
     st.markdown(
