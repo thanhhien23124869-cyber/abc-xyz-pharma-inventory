@@ -29,7 +29,7 @@ import streamlit as st
 
 
 APP_DIR = Path(__file__).resolve().parent
-SAMPLE_CSV = APP_DIR / "sample_pharma_data.csv"
+GENERAL_SAMPLE_CSV = APP_DIR / "sample_inventory_data.csv" PHARMA_GENERAL_SAMPLE_CSV = APP_DIR / "sample_inventory_data.csv" PHARMA_SAMPLE_CSV = APP_DIR / "sample_pharma_data.csv"
 try:
     from dotenv import load_dotenv
     load_dotenv(APP_DIR / ".env")
@@ -495,7 +495,7 @@ except Exception as exc:
     st.stop()
 
 if raw_df is None:
-    st.info("Tải tệp CSV/XLSX lên để bắt đầu, hoặc đặt sample_pharma_data.csv cạnh app.py.")
+    st.info(     "Tải tệp CSV/XLSX lên để bắt đầu, hoặc đặt "     "sample_inventory_data.csv / sample_pharma_data.csv cạnh app.py." )
     st.stop()
 
 try:
