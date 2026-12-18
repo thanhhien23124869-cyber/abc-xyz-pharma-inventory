@@ -416,42 +416,129 @@ def get_openai_key_from_secrets() -> str:
         return ""
 
 
-def run_ai_analysis(results: pd.DataFrame, matrix: pd.DataFrame, model: str, api_key: str) -> str:
+def run_ai_analysis(
+    results: pd.DataFrame,
+    matrix: pd.DataFrame,
+    model: str,
+    api_key: str,
+    include_expiry: bool = False
+) -> str:
+
     try:
         from openai import OpenAI
     except ImportError as exc:
-        raise RuntimeError("Chưa cài thư viện openai. Chạy: pip install openai") from exc
+        raise RuntimeError(
+            "Chưa cài thư viện openai. Chạy: pip install openai"
+        ) from exc
 
-    # Send aggregate / operational data only. Product names and any patient data
-    # are intentionally excluded from the AI payload.
-    fields = ["product_id", "abc_xyz", "period_value", "value_share", "cv", "current_stock",
-              "lead_time_days", "safety_stock", "reorder_point", "suggested_order_qty", "below_rop", "is_critical", "expiry_warning"]
+    # Chỉ gửi các chỉ số vận hành cần thiết
+    fields = [
+        "product_id",
+        "abc_xyz",
+        "period_value",
+        "value_share",
+        "cv",
+        "current_stock",
+        "lead_time_days",
+        "safety_stock",
+        "reorder_point",
+        "suggested_order_qty",
+        "below_rop"
+    ]
+
+    # Chỉ gửi thông tin quan trọng nếu có mặt hàng được đánh dấu
+    if (
+        "is_critical" in results.columns
+        and results["is_critical"].fillna(False).any()
+    ):
+        fields.append("is_critical")
+
+    # Chỉ gửi cảnh báo hạn dùng khi dữ liệu thực sự có
+    if include_expiry:
+        fields.extend([
+            "days_to_nearest_expiry",
+            "expiry_warning"
+        ])
+
+    fields = [c for c in fields if c in results.columns]
+
     compact = results[fields].copy()
-    compact = compact.sort_values(["below_rop", "period_value"], ascending=[False, False]).head(40)
+
+    compact = compact.sort_values(
+        ["below_rop", "period_value"],
+        ascending=[False, False]
+    ).head(40)
+
     compact = compact.replace({np.nan: None})
-    for c in ["period_value", "value_share", "cv"]:
-        if c in compact.columns:
-            compact[c] = compact[c].apply(lambda x: round(float(x), 4) if x is not None else None)
+
+    for col in ["period_value", "value_share", "cv"]:
+        if col in compact.columns:
+            compact[col] = compact[col].apply(
+                lambda x: round(float(x), 4)
+                if x is not None else None
+            )
+
+    priorities = [
+        "SKU tại hoặc dưới điểm đặt hàng lại (ROP)",
+        "SKU nhóm A có mức biến động nhu cầu cao"
+    ]
+
+    if "is_critical" in fields:
+        priorities.append("Mặt hàng được đánh dấu quan trọng")
+
+    if include_expiry:
+        priorities.append("Mặt hàng có nguy cơ gần hạn sử dụng")
+
     payload = {
         "matrix_sku_counts": matrix.to_dict(),
-        "top_40_skus_by_risk_then_value": compact.to_dict(orient="records"),
-        "method": "ABC by sum(monthly demand_qty * unit_price); XYZ by monthly CV; safety stock is an approximation from monthly aggregate data.",
+        "top_40_skus": compact.to_dict(orient="records"),
+        "analysis_method": (
+            "ABC: Tổng giá trị tiêu thụ trong kỳ. "
+            "XYZ: Hệ số biến thiên CV của nhu cầu theo tháng. "
+            "SS và ROP: Tính theo công thức đã thiết lập trong ứng dụng. "
+            "Các kết quả là dữ liệu đầu vào cố định, AI không được tự thay đổi."
+        )
     }
-    prompt = (
-        "Bạn là chuyên gia phân tích tồn kho và lập kế hoạch cung ứng dược phẩm. "
-        "Hãy phân tích dữ liệu tổng hợp dưới đây bằng tiếng Việt. Phân biệt rõ dữ kiện tính được và đề xuất. "
-        "Ưu tiên: SKU dưới ROP, tồn kho sắp hết hạn, SKU A có CV cao, hàng thiết yếu. "
-        "Đề xuất hành động cụ thể theo 9 ô ABC-XYZ; chỉ ra giới hạn dữ liệu và đề xuất dữ liệu cần thu thập thêm. "
-        "Không tự thay đổi nhãn ABC/XYZ, không tạo PO, không đưa ra khuyến nghị điều trị, không tuyên bố thuốc nên bị ngừng kinh doanh. "
-        "Với CZ, chỉ đề nghị rà soát danh mục sau khi kiểm tra tính thiết yếu, thay thế, pháp lý và phê duyệt của người có chuyên môn. "
-        "Không suy diễn từ dữ liệu tổng hợp thành kết luận lâm sàng. Trình bày: (1) 5 phát hiện chính, "
-        "(2) danh sách hành động ưu tiên, (3) đề xuất chính sách theo ô, (4) cảnh báo/giới hạn.\n\n"
-        "DỮ LIỆU:\n" + json.dumps(payload, ensure_ascii=False, default=str)
-    )
-    client = OpenAI(api_key=api_key)
-    response = client.responses.create(model=model, input=prompt)
-    return getattr(response, "output_text", "") or str(response)
 
+    prompt = (
+        "Bạn là chuyên gia phân tích quản trị tồn kho "
+        "và lập kế hoạch cung ứng cho doanh nghiệp đa ngành.\n\n"
+
+        "Hãy phân tích dữ liệu dưới đây bằng tiếng Việt, "
+        "với cách trình bày ngắn gọn, rõ ràng và có tính ứng dụng.\n\n"
+
+        "CÁC NGUYÊN TẮC:\n"
+        "- Không tự tính lại hoặc thay đổi kết quả ABC–XYZ, SS và ROP.\n"
+        "- Không tự tạo đơn đặt hàng hoặc quyết định mua hàng.\n"
+        "- Phân biệt dữ kiện, nhận định và đề xuất.\n"
+        "- Không suy diễn khi dữ liệu chưa đủ.\n"
+        "- Không đề xuất ngừng kinh doanh chỉ dựa trên phân loại ABC–XYZ.\n"
+        "- Nêu rõ giới hạn và giả định của dữ liệu.\n\n"
+
+        "NỘI DUNG ƯU TIÊN:\n"
+        + "\n".join(f"- {item}" for item in priorities)
+        + "\n\n"
+
+        "YÊU CẦU PHÂN TÍCH:\n"
+        "1. Nêu tối đa 5 phát hiện quan trọng.\n"
+        "2. Xác định các SKU cần ưu tiên kiểm soát.\n"
+        "3. Đề xuất biện pháp quản lý theo 9 nhóm ABC–XYZ.\n"
+        "4. Đánh giá nhu cầu bổ sung hàng dựa trên SS, ROP "
+        "và lượng đặt hàng gợi ý.\n"
+        "5. Nêu hạn chế và dữ liệu cần bổ sung.\n\n"
+
+        "DỮ LIỆU PHÂN TÍCH:\n"
+        + json.dumps(payload, ensure_ascii=False, default=str)
+    )
+
+    client = OpenAI(api_key=api_key)
+
+    response = client.responses.create(
+        model=model,
+        input=prompt
+    )
+
+    return getattr(response, "output_text", "") or str(response)
 
 # ---------------------------------- UI -------------------------------------
 st.set_page_config(
@@ -881,15 +968,26 @@ with tab_ai:
     ai_key = api_key_input.strip() or env_key or secret_key
     model_name = st.text_input("Tên model", value=os.getenv("OPENAI_MODEL", "gpt-6.3-astra"))
     consent = st.checkbox(
-        "Tôi đồng ý gửi dữ liệu tổng hợp vận hành (mã SKU, nhóm ABC-XYZ, giá trị, tồn kho, ROP và cảnh báo) tới OpenAI API để phân tích. Không gửi tên sản phẩm, dữ liệu bệnh nhân hoặc thông tin cá nhân.",
-        value=False,
-    )
+    "Tôi đồng ý gửi dữ liệu chỉ số tồn kho đã rút gọn "
+    "(mã SKU, nhóm ABC–XYZ, giá trị, CV, tồn kho, lead time, "
+    "SS, ROP và lượng đặt gợi ý; thông tin quan trọng/hạn dùng "
+    "chỉ gửi khi có dữ liệu) tới OpenAI API để phân tích. "
+    "Không gửi tên sản phẩm, khách hàng, nhà cung cấp "
+    "hoặc thông tin cá nhân.",
+    value=False
+)
     if not ai_key:
         st.info("Chưa có API key. Ứng dụng vẫn chạy đầy đủ bằng bảng chính sách theo quy tắc; muốn dùng AI cần cung cấp API key và cài thư viện openai.")
     if st.button("Phân tích dữ liệu bằng AI", type="primary", disabled=(not ai_key or not consent)):
         with st.spinner("Đang gửi dữ liệu tổng hợp để phân tích..."):
             try:
-                ai_text = run_ai_analysis(results, matrix, model_name.strip(), ai_key)
+                ai_text = run_ai_analysis(
+    results,
+    matrix,
+    model_name.strip(),
+    ai_key,
+    include_expiry=has_expiry_data
+)
                 st.session_state["abc_xyz_ai_result"] = ai_text
             except Exception as exc:
                 st.error(f"Không gọi được AI: {exc}")
