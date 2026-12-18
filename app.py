@@ -880,11 +880,22 @@ else:
 with tab_overview:
     st.subheader("Ma trận ABC–XYZ 9 ô")
     st.caption("Số SKU trong từng ô; SKU chưa đủ dữ liệu XYZ được theo dõi riêng, không ép vào X/Y/Z.")
+    
     m1, m2 = st.columns([1, 1.6])
+
+    # Cột bên trái: Ma trận ABC-XYZ
     with m1:
-        st.dataframe(matrix, use_container_width=True)
-        st.caption("Hàng = ABC (A giá trị cao → C giá trị thấp); cột = XYZ (X ổn định → Z biến động mạnh).")
-        with m2:
+        st.dataframe(
+            matrix,
+            use_container_width=True
+        )
+        st.caption(
+            "Hàng = ABC (A giá trị cao → C giá trị thấp); "
+            "cột = XYZ (X ổn định → Z biến động mạnh)."
+        )
+
+    # Cột bên phải: Cơ cấu giá trị ABC
+    with m2:
         if total_value > 0:
             summary_show = abc_summary.copy()
 
@@ -900,7 +911,12 @@ with tab_overview:
             )
 
             summary_display = summary_show[
-                ["Nhóm", "sku_count", "period_value", "Tỷ trọng giá trị"]
+                [
+                    "Nhóm",
+                    "sku_count",
+                    "period_value",
+                    "Tỷ trọng giá trị"
+                ]
             ].rename(columns={
                 "sku_count": "Số SKU",
                 "period_value": "Giá trị tiêu thụ"
@@ -917,6 +933,7 @@ with tab_overview:
                 use_container_width=True
             )
 
+        # Thông tin ngưỡng phân loại
         st.info(
             f"Ngưỡng đang dùng: A đến {abc_a_cutoff:.1f}% giá trị tích lũy; "
             f"C mục tiêu {abc_c_share:.1f}% "
@@ -925,6 +942,7 @@ with tab_overview:
             f"CV Y ≤ {cv_y_cutoff:.2f}; "
             f"CV Z > {cv_y_cutoff:.2f}."
         )
+
     st.subheader("Cơ cấu giá trị ABC")
     if not abc_summary.empty:
         chart_df = abc_summary.set_index("abc")[["period_value"]]
