@@ -395,16 +395,60 @@ def make_policy_frame() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def format_results_for_export(results: pd.DataFrame) -> pd.DataFrame:
+def format_results_for_export(
+    results: pd.DataFrame
+) -> pd.DataFrame:
+
+    # Các chỉ tiêu dùng chung cho mọi ngành
     cols = [
-        "product_id", "product_name", "category", "abc", "xyz", "abc_xyz",
-        "period_value", "value_share", "cumulative_value_share", "period_qty",
-        "months_observed", "avg_monthly_demand", "std_monthly_demand", "cv",
-        "current_stock", "lead_time_days", "service_level_pct", "safety_stock",
-        "reorder_point", "target_stock_level", "suggested_order_qty", "days_of_cover",
-        "below_rop", "is_critical", "nearest_expiry_date", "days_to_nearest_expiry", "expiry_warning",
+        "product_id",
+        "product_name",
+        "category",
+        "abc",
+        "xyz",
+        "abc_xyz",
+        "period_value",
+        "value_share",
+        "cumulative_value_share",
+        "period_qty",
+        "months_observed",
+        "avg_monthly_demand",
+        "std_monthly_demand",
+        "cv",
+        "current_stock",
+        "lead_time_days",
+        "service_level_pct",
+        "safety_stock",
+        "reorder_point",
+        "target_stock_level",
+        "suggested_order_qty",
+        "days_of_cover",
+        "below_rop"
     ]
-    return results[[c for c in cols if c in results.columns]].copy()
+
+    # Chỉ xuất trường quan trọng khi có dữ liệu đánh dấu
+    if (
+        "is_critical" in results.columns
+        and results["is_critical"].fillna(False).any()
+    ):
+        cols.append("is_critical")
+
+    # Chỉ xuất trường hạn sử dụng khi có dữ liệu thực tế
+    has_expiry = (
+        "nearest_expiry_date" in results.columns
+        and results["nearest_expiry_date"].notna().any()
+    )
+
+    if has_expiry:
+        cols.extend([
+            "nearest_expiry_date",
+            "days_to_nearest_expiry",
+            "expiry_warning"
+        ])
+
+    return results[
+        [col for col in cols if col in results.columns]
+    ].copy()
 
 
 # ------------------------------- AI helper --------------------------------
@@ -758,7 +802,8 @@ with tab_overview:
             summary_show["Nhóm"] = summary_show["abc"].map(ABC_LABELS).fillna(summary_show["abc"])
             summary_show["Tỷ trọng giá trị"] = summary_show["value_share_pct"].map(lambda x: f"{x:.1f}%")
             st.dataframe(summary_show[["Nhóm", "sku_count", "period_value", "Tỷ trọng giá trị"]].rename(columns={
-                "sku_count": "Số SKU", "period_value": "Giá trị tiêu thụ (đ)"
+                "sku_count": "Số SKU",
+"period_value": "Giá trị tiêu thụ"
             }), hide_index=True, use_container_width=True)
         st.info(
             f"Ngưỡng đang dùng: A đến {abc_a_cutoff:.1f}% giá trị tích lũy; C mục tiêu {abc_c_share:.1f}% "
@@ -926,7 +971,7 @@ with tab_policy:
         st.dataframe(order_view[order_cols].rename(columns={
             "product_id": "Mã SKU", "product_name": "Tên sản phẩm", "abc_xyz": "Ô", "current_stock": "Tồn hiện tại",
             "reorder_point": "ROP", "target_stock_level": "Mức tồn mục tiêu", "suggested_order_qty": "SL đặt gợi ý",
-            "min_order_qty": "MOQ", "lead_time_days": "Lead time (ngày)", "is_critical": "Thiết yếu"
+            "min_order_qty": "MOQ", "lead_time_days": "Lead time (ngày)", "is_critical": "Mặt hàng quan trọng"
         }), hide_index=True, use_container_width=True)
     # Excel export for results and policy reference.
     excel_buffer = io.BytesIO()
@@ -952,7 +997,7 @@ with tab_policy:
         st.caption(f"Không tạo được tệp Excel trong môi trường hiện tại: {exc}. Bạn vẫn có thể tải CSV ở tab Chi tiết SKU.")
     else:
         st.download_button("Tải báo cáo tổng hợp Excel (.xlsx)", data=excel_buffer.getvalue(),
-                           file_name="bao_cao_abc_xyz_duoc_pham.xlsx",
+                           file_name="abc_xyz_inventory_report.xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 with tab_ai:
@@ -1002,20 +1047,25 @@ with tab_guide:
         "Nếu có nhiều giao dịch trong cùng tháng, ứng dụng sẽ cộng số lượng và cộng giá trị `số lượng × đơn giá`."
     )
     schema = pd.DataFrame([
-        ["product_id", "Bắt buộc", "Mã SKU duy nhất, ví dụ MED001"],
-        ["product_name", "Khuyến nghị", "Tên thuốc/sản phẩm"],
-        ["category", "Khuyến nghị", "Nhóm hàng/danh mục"],
-        ["unit", "Khuyến nghị", "Viên, hộp, lọ, chai, bút..."],
-        ["month", "Bắt buộc", "Tháng, định dạng YYYY-MM hoặc YYYY-MM-DD"],
-        ["demand_qty", "Bắt buộc", "Số lượng tiêu thụ trong tháng; tháng không bán ghi 0"],
-        ["unit_price", "Bắt buộc", "Đơn giá theo VND/đơn vị; dùng nhất quán theo SKU trong từng dòng"],
-        ["current_stock", "Khuyến nghị", "Tồn kho hiện tại tại thời điểm chụp dữ liệu; lặp lại theo tháng nếu dùng mẫu"],
-        ["lead_time_days", "Khuyến nghị", "Thời gian cung ứng tính bằng ngày"],
-        ["min_order_qty", "Khuyến nghị", "MOQ; nếu không có đặt 1"],
-        ["shelf_life_days", "Tùy chọn", "Thời hạn sử dụng tính theo ngày (chưa dùng để tính FEFO theo lô)"],
-        ["nearest_expiry_date", "Tùy chọn", "Ngày hết hạn gần nhất của SKU; định dạng YYYY-MM-DD"],
-        ["is_critical", "Tùy chọn", "TRUE/FALSE; đánh dấu hàng/thuốc thiết yếu để ưu tiên rà soát"],
-    ], columns=["Tên cột", "Mức độ", "Ý nghĩa"])
+    ["product_id", "Bắt buộc", "Mã SKU duy nhất, ví dụ SKU001"],
+    ["product_name", "Khuyến nghị", "Tên sản phẩm hoặc hàng hóa"],
+    ["category", "Khuyến nghị", "Nhóm hàng hoặc danh mục"],
+    ["unit", "Khuyến nghị", "Cái, chiếc, hộp, kg, lít, mét, bộ..."],
+    ["month", "Bắt buộc", "Tháng, định dạng YYYY-MM hoặc YYYY-MM-DD"],
+    ["demand_qty", "Bắt buộc", "Số lượng nhu cầu trong tháng; tháng không phát sinh ghi 0"],
+    ["unit_price", "Bắt buộc", "Đơn giá theo một đơn vị tiền tệ thống nhất trong toàn bộ tệp"],
+    ["current_stock", "Khuyến nghị", "Tồn kho hiện tại tại thời điểm chụp dữ liệu"],
+    ["lead_time_days", "Khuyến nghị", "Thời gian cung ứng tính bằng ngày"],
+    ["min_order_qty", "Khuyến nghị", "Số lượng đặt hàng tối thiểu; nếu không có, mặc định 1"],
+    ["shelf_life_days", "Tùy chọn", "Thời hạn sử dụng theo ngày, nếu ngành hàng áp dụng"],
+    ["nearest_expiry_date", "Tùy chọn", "Ngày hết hạn gần nhất, nếu sản phẩm có hạn sử dụng"],
+    ["is_critical", "Tùy chọn", "TRUE/FALSE; đánh dấu mặt hàng quan trọng theo chính sách đơn vị"],
+], columns=["Tên cột", "Mức độ", "Ý nghĩa"])
+    st.caption(
+    "Các trường bắt buộc được dùng để thực hiện phân loại ABC–XYZ. "
+    "Các trường còn lại được khuyến nghị hoặc tùy chọn tùy theo "
+    "đặc điểm hàng hóa và dữ liệu quản lý của đơn vị."
+)
     st.dataframe(schema, hide_index=True, use_container_width=True)
     st.subheader("Giải thích phương pháp")
     st.markdown(
@@ -1029,11 +1079,13 @@ with tab_guide:
         "**Cập nhật dữ liệu:** mỗi lần tải tệp mới lên hoặc thay tệp, Streamlit chạy lại toàn bộ phép tính với dữ liệu mới và ngưỡng hiện hành. "
         "Bản demo này chưa kết nối trực tiếp ERP/POS/WMS, chưa có lịch đồng bộ tự động và chưa lưu lịch sử thay đổi trong cơ sở dữ liệu."
     )
-    st.warning(
-        "**Lưu ý riêng cho dược phẩm:** ma trận ABC–XYZ và gợi ý tồn kho không được dùng để tự động ngừng kinh doanh/loại bỏ thuốc. "
-        "Cần đối chiếu tính thiết yếu, đăng ký lưu hành, danh mục được phép, khả năng thay thế, phác đồ/chính sách chuyên môn, "
-        "yêu cầu bảo quản, số lô và hạn dùng. Muốn thực hiện FEFO đúng nghĩa cần dữ liệu theo từng lô (batch/lot), không chỉ ngày hết hạn gần nhất."
-    )
+    st.info(
+    "**Lưu ý về dữ liệu đặc thù:** "
+    "Các trường hạn sử dụng và số lô chỉ cần cung cấp "
+    "khi phù hợp với đặc điểm hàng hóa. "
+    "Đối với sản phẩm có hạn sử dụng, muốn quản lý FEFO chính xác "
+    "cần có dữ liệu theo từng lô hàng, không chỉ ngày hết hạn gần nhất."
+)
 
 st.divider()
 st.caption("Phiên bản demo học thuật • Dữ liệu mẫu hoàn toàn giả lập • Vui lòng kiểm định công thức, ngưỡng, mức dịch vụ và quyền truy cập trước khi dùng trong vận hành thực tế.")
