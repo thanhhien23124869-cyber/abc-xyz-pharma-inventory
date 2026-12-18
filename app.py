@@ -446,10 +446,18 @@ def run_ai_analysis(results: pd.DataFrame, matrix: pd.DataFrame, model: str, api
 
 
 # ---------------------------------- UI -------------------------------------
-st.set_page_config(page_title="ABC–XYZ Pharma Inventory", page_icon="💊", layout="wide")
-st.title("💊 Phân loại tồn kho tự động ABC–XYZ | Dược phẩm")
-st.caption("Công cụ hỗ trợ ra quyết định tồn kho. Tính toán phân loại bằng quy tắc minh bạch; AI chỉ hỗ trợ diễn giải và gợi ý hành động.")
+st.set_page_config(
+    page_title="ABC–XYZ Inventory",
+    page_icon="📦",
+    layout="wide"
+)
 
+st.title("📦 ABC–XYZ Inventory")
+
+st.caption(
+    "Phần mềm phân loại và kiểm soát hàng tồn kho "
+    "dựa trên phương pháp ABC–XYZ."
+)
 with st.sidebar:
     st.header("1. Dữ liệu đầu vào")
 
@@ -607,7 +615,15 @@ total_value = float(results["period_value"].sum())
 total_skus = int(results["product_id"].nunique())
 short_skus = int(results["below_rop"].sum())
 not_classified = int((~results["xyz"].isin(["X", "Y", "Z"])).sum())
-expiry_count = int(results["expiry_warning"].sum())
+has_expiry_data = (
+    "nearest_expiry_date" in results.columns
+    and results["nearest_expiry_date"].notna().any()
+)
+
+expiry_count = (
+    int(results["expiry_warning"].sum())
+    if has_expiry_data else 0
+)
 
 # Top-level information and period context.
 st.caption(f"Nguồn: **{source_label}** · Kỳ phân tích: **{start_period} đến {end_period}** · Số dòng dữ liệu: **{len(period_rows):,}**")
@@ -616,12 +632,18 @@ if len(available_months) < 3:
 if (results["months_observed"] < 3).any():
     st.warning(f"Có {not_classified} SKU thiếu ít nhất 3 tháng dữ liệu hoặc không phát sinh nhu cầu bình quân; các SKU này được ghi N/D và không đưa vào ma trận 9 ô.")
 
-k1, k2, k3, k4, k5 = st.columns(5)
-k1.metric("Tổng SKU", f"{total_skus:,}")
-k2.metric("Giá trị tiêu thụ", f"{total_value:,.0f} đ")
-k3.metric("SKU tại/dưới ROP", f"{short_skus:,}")
-k4.metric("SKU thiếu dữ liệu XYZ", f"{not_classified:,}")
-k5.metric("SKU có hạn gần (≤60 ngày)", f"{expiry_count:,}")
+metric_cols = st.columns(5 if has_expiry_data else 4)
+
+metric_cols[0].metric("Tổng SKU", f"{total_skus:,}")
+metric_cols[1].metric("Giá trị tiêu thụ", f"{total_value:,.0f}")
+metric_cols[2].metric("SKU tại/dưới ROP", f"{short_skus:,}")
+metric_cols[3].metric("SKU thiếu dữ liệu XYZ", f"{not_classified:,}")
+
+if has_expiry_data:
+    metric_cols[4].metric(
+        "SKU có hạn gần (≤60 ngày)",
+        f"{expiry_count:,}"
+    )
 
 # Tabs keep the app navigable without hiding core results.
 tab_overview, tab_sku, tab_policy, tab_ai, tab_guide = st.tabs([
@@ -653,16 +675,51 @@ with tab_overview:
         chart_df = abc_summary.set_index("abc")[["period_value"]]
         st.bar_chart(chart_df, use_container_width=True)
     st.subheader("Các SKU cần chú ý trước")
-    alerts = results[(results["below_rop"]) | (results["expiry_warning"]) | ((results["abc"] == "A") & (results["xyz"] == "Z"))].copy()
+        alert_mask = (
+        results["below_rop"]
+        | (
+            (results["abc"] == "A")
+            & (results["xyz"] == "Z")
+        )
+    )
+
+    if has_expiry_data:
+        alert_mask |= results["expiry_warning"]
+
+    alerts = results[alert_mask].copy()
+
     if alerts.empty:
-        st.success("Chưa phát hiện SKU nằm dưới ROP, gần hạn hoặc thuộc AZ trong kỳ phân tích này.")
+        st.success("Chưa phát hiện SKU cần chú ý.")
     else:
-        display_cols = ["product_id", "product_name", "abc_xyz", "current_stock", "reorder_point", "suggested_order_qty", "days_to_nearest_expiry", "is_critical"]
-        st.dataframe(alerts[display_cols].rename(columns={
-            "product_id": "Mã SKU", "product_name": "Tên sản phẩm", "abc_xyz": "Ô ABC-XYZ",
-            "current_stock": "Tồn hiện tại", "reorder_point": "Điểm đặt hàng lại", "suggested_order_qty": "SL đặt gợi ý",
-            "days_to_nearest_expiry": "Ngày đến hạn gần nhất", "is_critical": "Hàng thiết yếu"
-        }), hide_index=True, use_container_width=True)
+        display_cols = [
+            "product_id",
+            "product_name",
+            "abc_xyz",
+            "current_stock",
+            "reorder_point",
+            "suggested_order_qty",
+            "is_critical"
+        ]
+
+        if has_expiry_data:
+            display_cols.insert(6, "days_to_nearest_expiry")
+
+        rename_map = {
+            "product_id": "Mã SKU",
+            "product_name": "Tên sản phẩm",
+            "abc_xyz": "Nhóm ABC–XYZ",
+            "current_stock": "Tồn hiện tại",
+            "reorder_point": "Điểm đặt hàng lại",
+            "suggested_order_qty": "SL đặt gợi ý",
+            "days_to_nearest_expiry": "Ngày đến hạn gần nhất",
+            "is_critical": "Mặt hàng quan trọng"
+        }
+
+        st.dataframe(
+            alerts[display_cols].rename(columns=rename_map),
+            hide_index=True,
+            use_container_width=True
+        )
 
 with tab_sku:
     st.subheader("Kết quả phân loại và chỉ số từng SKU")
@@ -674,11 +731,20 @@ with tab_sku:
         view = view[view["abc"] == selected_abc]
     if selected_xyz != "Tất cả":
         view = view[view["xyz"] == selected_xyz]
-    display = view[[
-        "product_id", "product_name", "category", "abc", "xyz", "abc_xyz", "period_value", "value_share",
-        "avg_monthly_demand", "std_monthly_demand", "cv", "current_stock", "safety_stock", "reorder_point",
-        "suggested_order_qty", "days_of_cover", "is_critical", "expiry_warning"
-    ]].copy()
+        detail_cols = [
+        "product_id", "product_name", "category",
+        "abc", "xyz", "abc_xyz", "period_value",
+        "value_share", "avg_monthly_demand",
+        "std_monthly_demand", "cv", "current_stock",
+        "safety_stock", "reorder_point",
+        "suggested_order_qty", "days_of_cover",
+        "is_critical"
+    ]
+
+    if has_expiry_data:
+        detail_cols.append("expiry_warning")
+
+    display = view[detail_cols].copy()
     display = display.rename(columns={
         "product_id": "Mã SKU", "product_name": "Tên sản phẩm", "category": "Danh mục", "abc": "ABC", "xyz": "XYZ",
         "abc_xyz": "Ô", "period_value": "Giá trị tiêu thụ (đ)", "value_share": "Tỷ trọng giá trị",
