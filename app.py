@@ -884,42 +884,46 @@ with tab_overview:
     with m1:
         st.dataframe(matrix, use_container_width=True)
         st.caption("Hàng = ABC (A giá trị cao → C giá trị thấp); cột = XYZ (X ổn định → Z biến động mạnh).")
-    with m2:
+        with m2:
         if total_value > 0:
             summary_show = abc_summary.copy()
 
-summary_show["Nhóm"] = (
-    summary_show["abc"]
-    .map(ABC_LABELS)
-    .fillna(summary_show["abc"])
-)
+            summary_show["Nhóm"] = (
+                summary_show["abc"]
+                .map(ABC_LABELS)
+                .fillna(summary_show["abc"])
+            )
 
-summary_show["Tỷ trọng giá trị"] = (
-    summary_show["value_share_pct"]
-    .map(lambda x: f"{format_vi_number(x, 1)}%")
-)
+            summary_show["Tỷ trọng giá trị"] = (
+                summary_show["value_share_pct"]
+                .map(lambda x: f"{format_vi_number(x, 1)}%")
+            )
 
-summary_display = summary_show[
-    ["Nhóm", "sku_count", "period_value", "Tỷ trọng giá trị"]
-].rename(columns={
-    "sku_count": "Số SKU",
-    "period_value": "Giá trị tiêu thụ"
-})
+            summary_display = summary_show[
+                ["Nhóm", "sku_count", "period_value", "Tỷ trọng giá trị"]
+            ].rename(columns={
+                "sku_count": "Số SKU",
+                "period_value": "Giá trị tiêu thụ"
+            })
 
-summary_display["Giá trị tiêu thụ"] = (
-    summary_display["Giá trị tiêu thụ"]
-    .map(format_vi_number)
-)
+            summary_display["Giá trị tiêu thụ"] = (
+                summary_display["Giá trị tiêu thụ"]
+                .map(format_vi_number)
+            )
 
-st.dataframe(
-    summary_display,
-    hide_index=True,
-    use_container_width=True
-)
+            st.dataframe(
+                summary_display,
+                hide_index=True,
+                use_container_width=True
+            )
+
         st.info(
-            f"Ngưỡng đang dùng: A đến {abc_a_cutoff:.1f}% giá trị tích lũy; C mục tiêu {abc_c_share:.1f}% "
-            f"(ranh giới B/C = {100 - abc_c_share:.1f}%); CV X < {cv_x_cutoff:.2f}; "
-            f"CV Y ≤ {cv_y_cutoff:.2f}; CV Z > {cv_y_cutoff:.2f}."
+            f"Ngưỡng đang dùng: A đến {abc_a_cutoff:.1f}% giá trị tích lũy; "
+            f"C mục tiêu {abc_c_share:.1f}% "
+            f"(ranh giới B/C = {100 - abc_c_share:.1f}%); "
+            f"CV X < {cv_x_cutoff:.2f}; "
+            f"CV Y ≤ {cv_y_cutoff:.2f}; "
+            f"CV Z > {cv_y_cutoff:.2f}."
         )
     st.subheader("Cơ cấu giá trị ABC")
     if not abc_summary.empty:
