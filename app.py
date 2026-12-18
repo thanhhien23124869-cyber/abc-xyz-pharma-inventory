@@ -29,7 +29,8 @@ import streamlit as st
 
 
 APP_DIR = Path(__file__).resolve().parent
-GENERAL_SAMPLE_CSV = APP_DGENERAL_SAMPLE_CSV = APP_DIR / "sample_inventory_data.csv"
+
+GENERAL_SAMPLE_CSV = APP_DIR / "sample_inventory_data.csv"
 PHARMA_SAMPLE_CSV = APP_DIR / "sample_pharma_data.csv"
 try:
     from dotenv import load_dotenv
@@ -451,57 +452,96 @@ st.caption("Công cụ hỗ trợ ra quyết định tồn kho. Tính toán phâ
 
 with st.sidebar:
     st.header("1. Dữ liệu đầu vào")
+
     uploaded = st.file_uploader(
-    "Tải dữ liệu Excel/CSV",
-    type=["csv", "xlsx", "xls"]
-)
-
-sample_type = st.selectbox(
-    "Chọn bộ dữ liệu mẫu",
-    ["Tổng quát", "Dược phẩm"]
-)
-
-sample_path = (
-    GENERAL_SAMPLE_CSV
-    if sample_type == "Tổng quát"
-    else PHARMA_SAMPLE_CSV
-)
-
-if sample_path.exists():
-    st.download_button(
-        "Tải CSV mẫu",
-        data=sample_path.read_bytes(),
-        file_name=sample_path.name,
-        mime="text/csv",
-        use_container_width=True,
+        "Tải dữ liệu Excel/CSV",
+        type=["csv", "xlsx", "xls"]
     )
-    if SAMPLE_CSV.exists():
+
+    sample_type = st.selectbox(
+        "Chọn bộ dữ liệu mẫu",
+        ["Tổng quát", "Dược phẩm"]
+    )
+
+    sample_path = (
+        GENERAL_SAMPLE_CSV
+        if sample_type == "Tổng quát"
+        else PHARMA_SAMPLE_CSV
+    )
+
+    if sample_path.exists():
         st.download_button(
-            "Tải CSV mẫu (12 tháng)",
-            data=SAMPLE_CSV.read_bytes(),
-            file_name="sample_pharma_data.csv",
+            "Tải CSV mẫu",
+            data=sample_path.read_bytes(),
+            file_name=sample_path.name,
             mime="text/csv",
             use_container_width=True,
         )
+
     st.divider()
     st.header("2. Ngưỡng phân loại")
-    abc_a_cutoff = st.number_input("Điểm kết thúc tích lũy nhóm A (%)", min_value=50.0, max_value=80.0, value=70.0, step=1.0,
-                                   help="SKU được xếp A nếu phần giá trị tích lũy trước SKU đó còn dưới ngưỡng này.")
-    abc_c_share = st.number_input("Tỷ trọng mục tiêu nhóm C (%)", min_value=10.0, max_value=15.0, value=12.0, step=0.5,
-                                  help="Dùng để xác định ranh giới B/C = 100% - tỷ trọng C mục tiêu.")
-    cv_x_cutoff = st.number_input("Ngưỡng CV tối đa của X", min_value=0.10, max_value=2.00, value=0.50, step=0.05)
-    cv_y_cutoff = st.number_input("Ngưỡng CV tối đa của Y", min_value=0.20, max_value=3.00, value=1.00, step=0.05)
+
+    abc_a_cutoff = st.number_input(
+        "Điểm kết thúc tích lũy nhóm A (%)",
+        min_value=50.0,
+        max_value=80.0,
+        value=70.0,
+        step=1.0
+    )
+
+    abc_c_share = st.number_input(
+        "Tỷ trọng mục tiêu nhóm C (%)",
+        min_value=10.0,
+        max_value=15.0,
+        value=12.0,
+        step=0.5
+    )
+
+    cv_x_cutoff = st.number_input(
+        "Ngưỡng CV tối đa của X",
+        min_value=0.10,
+        max_value=2.00,
+        value=0.50,
+        step=0.05
+    )
+
+    cv_y_cutoff = st.number_input(
+        "Ngưỡng CV tối đa của Y",
+        min_value=0.20,
+        max_value=3.00,
+        value=1.00,
+        step=0.05
+    )
+
     if cv_y_cutoff <= cv_x_cutoff:
         st.error("Ngưỡng CV của Y phải lớn hơn ngưỡng CV của X.")
-    st.caption("X: CV < ngưỡng X · Y: ngưỡng X ≤ CV ≤ ngưỡng Y · Z: CV > ngưỡng Y")
+
+    st.caption(
+        "X: CV < ngưỡng X · Y: ngưỡng X ≤ CV ≤ ngưỡng Y · Z: CV > ngưỡng Y"
+    )
+
     st.divider()
     st.header("3. Mức dịch vụ mục tiêu")
+
     service_levels = {
-        "A": st.selectbox("Nhóm A", [99.0, 97.5, 95.0, 90.0], index=0, format_func=lambda x: f"{x:g}%"),
-        "B": st.selectbox("Nhóm B", [97.5, 99.0, 95.0, 90.0], index=0, format_func=lambda x: f"{x:g}%"),
-        "C": st.selectbox("Nhóm C", [95.0, 97.5, 90.0, 99.0], index=0, format_func=lambda x: f"{x:g}%"),
+        "A": st.selectbox(
+            "Nhóm A", [99.0, 97.5, 95.0, 90.0],
+            index=0, format_func=lambda x: f"{x:g}%"
+        ),
+        "B": st.selectbox(
+            "Nhóm B", [97.5, 99.0, 95.0, 90.0],
+            index=0, format_func=lambda x: f"{x:g}%"
+        ),
+        "C": st.selectbox(
+            "Nhóm C", [95.0, 97.5, 90.0, 99.0],
+            index=0, format_func=lambda x: f"{x:g}%"
+        ),
     }
-    st.caption("Mặc định minh họa: A = 99%, B = 97,5%, C = 95%. Mức dịch vụ thực tế cần theo chính sách đơn vị và tính thiết yếu của thuốc.")
+
+    st.caption(
+        "Mặc định minh họa: A = 99%, B = 97,5%, C = 95%. "
+        "Mức dịch vụ thực tế cần theo chính sách của đơn vị."
+    )
 
 # Load uploaded data or selected sample data.
 try:
